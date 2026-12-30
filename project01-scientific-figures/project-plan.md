@@ -1,11 +1,11 @@
 # Scientific figures in mdBook
 
-**Project 01 · v1.1 · Proposed for review · 30 December 2026**
+**Project 01 · v1.2 · Arc 01 active · 30 December 2026**
 
 | Field | Value |
 |---|---|
 | project | `project01-scientific-figures` |
-| status | Planned. Ready to open Arc 01 after design review. No implementation, assignment or acceptance yet. |
+| status | Active. Arc 01 authorized locally. Arcs 02 and 03 remain prospective. |
 | depends-on | Mathscribe 0.1.0, Plotters, a compatible mdBook host and local rendering resources. EPUB and the real sibling are later integration dependencies. |
 | blocks | The illustrated Chapter 65 authoring workflow in Open Tone Harmony |
 | related | calyau/mathscribe Project 01, calyau/mdbook-mathscribe Project 01, music-comp/mdbook-fermata, cnbb/open-tone-harmony |
@@ -142,3 +142,15 @@ The [ledger](ledger.md) preserves P1–P5 and adds concrete checks for the bound
 
 - v1.0 · 2026-12-29 · Initial vision from the OTH experiments, preserved at `2759389`.
 - v1.1 · 2026-12-30 · Reconciled the three proposed fences with Mathscribe 0.1.0, the sibling plan and a real two-renderer trial. Replaced speculative core shorthand, distinguished coordinates from display ticks, defined the first increment and retained every founding acceptance obligation. The three arcs remain prospective.
+
+## Arc 01 Autonomous Mode authority
+
+Duncan requested “Fantastic!! :-D Okay, let's commit and push the planning branch, and then dive into Arc 01 in Autonomous Mode, same models and settings as mathscribe, all the way through without pausing unless we hit issues :-)”. The relay committed and pushed planning f26ce4a92897d7cfa360e89043982bc5102178f3. CDC verified clean source main 90e6077242e031fdf0917d2964eda8cb054107c0 and created feature/local-scatter. The authorized endpoint is LOCAL Arc 01 closure with source and planning commits, independent slice and fresh arc review, retrospectives and project bubble-up. No further push, merge, publication, main change, Arc 02 work or sibling changes are authorized.
+
+The Two-Contributor Workflow uses direct Autonomous handoffs and Expedited Mode. CDC /root/cdc01 is OpenAI gpt-6.1-sol high. CC is a separate no-history OpenAI gpt-6-luna high context. A separate fresh no-history OpenAI gpt-6.1-sol high context owns arc composition review. These are the explicitly selected Mathscribe models and settings carried forward by Duncan. CDC owns planning/index. During each issued assignment CC exclusively owns source/index plus its named closing-report.md, and CDC suspends planning writes. Ownership returns explicitly. Fresh review owns only its arc verification record and temporary build outputs while CDC suspends planning writes.
+
+Independent slice records use cdc-verification.md. Arc composition uses an attributed fresh cdc-verification.md. Preserve prompts and findings and the five-pass iteration limit. Every local commit has adjacent Codex <noreply@openai.com> and Billo AI <ai-engineering@billo.systems> co-author trailers in one paragraph, checked with Git's trailer parser. Local commands trigger no external pipeline. The existing source checkout has no pipeline configuration.
+
+Opening decisions 1–4 are adopted within Arc 01. Target mdBook 0.5.4 only, reserve chapter-local assets, build the sample in disposable staging and require allow-source-writes = true for direct builds. Source reads are restricted to configured book source plus explicit book-local data-dirs. Arc 01 implements only raw scatter. Native documents, explicit geometry and sibling composition retain their later arc obligations. The supplied session AGENTS.md and planning/AGENTS.md apply.
+
+- v1.2 · 2026-12-30 · Duncan authorized Arc 01 in Autonomous Mode. Recorded exact models, local endpoint, two slices, stable ownership and unchanged external gates.
