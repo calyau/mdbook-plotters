@@ -204,7 +204,25 @@ fn thresholds_replay_precision_and_global_pairs() {
 #[test]
 fn clipping_and_svg_geometry_follow_global_answers() {
     let root = setup();
-    let (full, _, _) = success(root.path(), SHARED);
+    let (full, full_svg, _) = success(root.path(), SHARED);
+    let panel = &full["panels"][0];
+    let bounds: Vec<_> = panel["bounds"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_f64().unwrap())
+        .collect();
+    let (x, y) = xy(&panel["annotations"][0]["endpoints"][0]);
+    let mark = full_svg
+        .lines()
+        .find(|s| s.starts_with("<circle ") && s.contains("fill=\"none\""))
+        .unwrap();
+    assert!(
+        (attr(mark, "cx") - (123. + (x - bounds[0]) / (bounds[1] - bounds[0]) * 798.)).abs() < 1.
+    );
+    assert!(
+        (attr(mark, "cy") - (471. - (y - bounds[2]) / (bounds[3] - bounds[2]) * 443.)).abs() < 1.
+    );
     let request = format!("{SHARED}\n[x]\nrange=[20,24]\ntick-step=1");
     let (zoom, svg, html) = success(root.path(), &request);
     assert_eq!(zoom["panels"][0]["annotations"][0]["status"], "clipped");
@@ -270,6 +288,46 @@ fn clipping_and_svg_geometry_follow_global_answers() {
     assert_eq!(a["endpoints"][1][0], 23.);
     assert!(html.contains("clipped"));
     assert!(!svg.contains("stroke-width=\"24\""));
+    let (outside, svg, _) = success(root.path(), &format!("{SHARED}\n[x]\nrange=[14,20]"));
+    assert_eq!(outside["panels"][1]["annotations"][0]["status"], "clipped");
+    assert_eq!(
+        outside["panels"][1]["annotations"][0]["endpoints"][0][0],
+        22.
+    );
+    assert!(!svg.contains("stroke-width=\"24\""));
+    let shade = full_svg
+        .lines()
+        .find(|s| s.starts_with("<polyline ") && s.contains("stroke-width=\"24\""))
+        .unwrap();
+    let panel = &full["panels"][1];
+    let b: Vec<_> = panel["bounds"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_f64().unwrap())
+        .collect();
+    let points: Vec<_> = shade
+        .split("points=\"")
+        .nth(1)
+        .unwrap()
+        .split('"')
+        .next()
+        .unwrap()
+        .split_whitespace()
+        .map(|p| {
+            let (x, y) = p.split_once(',').unwrap();
+            (x.parse::<f64>().unwrap(), y.parse::<f64>().unwrap())
+        })
+        .collect();
+    for ((px, py), endpoint) in points
+        .iter()
+        .zip(panel["annotations"][0]["endpoints"].as_array().unwrap())
+    {
+        let (x, y) = xy(endpoint);
+        assert!((px - (123. + (x - b[0]) / (b[1] - b[0]) * 798.)).abs() < 1.);
+        assert!((py - (471. - (y - b[2]) / (b[3] - b[2]) * 443.)).abs() < 1.);
+    }
+    assert_eq!(points.len(), 2);
 }
 
 #[test]
