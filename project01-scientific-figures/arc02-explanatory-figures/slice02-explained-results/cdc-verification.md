@@ -1,0 +1,16 @@
+# Slice 02 independent verification
+
+CDC /root/cdc02, OpenAI gpt-6.1-sol high. Two-contributor Autonomous Mode, CC is the separate implementer.
+
+## Initial review at fec8791
+
+Current assignment cc-prompt.md at planning1589e81 returned source/index and report explicitly. The clean source is feature/explanatory-figures fec879147680cf672836ce3c5759e6030d883e0b. CDC inspected all changed implementation, tests, docs and examples, including native labels, replay, full-series numeric ticks and actual SVG primitives. All34 tests independently pass with cargo test --offline --locked --all-features. Core points, full domains, exact global first match, ordered successor, complete-pair clipping and effective reference heights follow the approved contract. Root's actual early WebKit confirms the dashed line, point17, complete shaded/ringed pair22–23, F♯6 glyph,39 text bounds and phone fit without clipping/clashes. Final prose/callouts/font/theme work remains Slice03.
+
+Two blocking findings keep R1/R4 and complete slice acceptance open.
+
+1. Unknown template bindings are accepted on no-match. labels.rs skips all non-parameter ValueRefs before checking their target. Through the installed bc6f70a package and then final fec8791 package, CDC built a real0.5.4 disposable book at /private/tmp/plotters-no-match-binding-c2ldmcup. A generated n=1..2, y=n, selection y<0 succeeds with valid {result:y}, but also succeeds with unknown {result:typo}, {field:typo} and {next:typo}. Unknown bindings must fail independently of absent selected coordinates. Root independently identified the same defect. Binding existence should be checked before selected-value lookup is skipped. A known derived column with no selected coordinate remains a normal no-match. The initial prompt's phrase about not resolving absent selected values was permissive and should have named binding validation separately. This author ambiguity is recorded and is not attributed only to CC.
+2. Computed HTML tables ignore requested precision. computed.rs captures published display_values, but lib.rs html still renders every Y using the raw f64. In the actual installed candidate, the precision2 row17 is98.95459223036794 rather than98.95. The guide promises precision0–15 in coordinate tables. Current tests inspect display_values in JSON, so they miss the actual reader failure. Use the core-published display string for computed table cells while keeping the full numeric JSON untouched and raw scatter shortest-roundtrip behavior intact.
+
+R2/R3/R5/R6 numerical and example evidence is supported by independently rerun real subprocess tests and inspected code. No row is marked accepted yet because the two errors affect the completed capability. The all-34 green suite alone does not close those missing oracles. Parameter isolation should also have a single-host multi-figure regression, since current variant comparisons launch fresh subprocesses for each figure. No architecture or scope change is needed. Supporting artifacts remain none. Preserved temporary installed-book witnesses are identified above.
+
+Verdict is return for the first refinement. Keep the complete historical CC report and initial findings, and repeat affected reader/binding plus final package/host gates after repair.
