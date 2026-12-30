@@ -1,6 +1,6 @@
 # Slice 03 · Book-wide styles and measured typography
 
-**Active · v1.0 · 30 December 2026**
+**Closed locally · v1.1 · 30 December 2026**
 
 Build from independently accepted ecb5aa51489273cc18e913624a55142c631f823e on feature/explanatory-figures. Complete Arc 02's public book-root theme defaults, per-figure precedence and effective style/font identity. Deliver measured aligned axes, readable bounded callouts with honest fallback, local portable glyphs and the polished standalone HTML exercise book. Preserve all numerical, geometry, MathML, no-match/binding, display and host/asset contracts. This is the final planned increment, followed by a separate fresh independent composition gate. EPUB and actual sibling composition stay Arc 03, project acceptance stays with Duncan.
 
@@ -17,3 +17,8 @@ Artifacts are not expected routinely. A concrete unmet review need may use this 
 
 - 2026-12-30 · cc-prompt-iteration01.md returned at 9be2188. The actual source resolves both vertical-ink findings, and root passed the complete repaired preview. Full acceptance remains open for the distinct default/custom pair text requirement.
 - 2026-12-30 · cc-prompt-iteration02.md issued, second refinement, active. Current assignment is cc-prompt-iteration02.md. Preserve prior assignments and their evidence. No structural arc change is required.
+
+
+## Local outcome
+
+The complete style/typography/HTML increment is independently accepted at 86db201c8dedf670dd8c0c7b634421659ae1e2f6. Current assignment cc-prompt-iteration02.md has returned and T1–T6 are done. The first refinement repaired measured vertical ink, and the second completed pair text alternatives. Both issued prompts and every return/finding remain preserved. No structural resequencing is required. Arc-scale fresh composition is the next authorized gate.

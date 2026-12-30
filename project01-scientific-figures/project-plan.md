@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | project | `project01-scientific-figures` |
-| status | Active project. Arc 01 integrated at d1d0d90. Arc 02 active on feature/explanatory-figures with Slice 01 independently closed at adc7ea3. Arc 03 remains unopened. |
+| status | Active project. Arc 01 integrated at d1d0d90. Arc 02 active on feature/explanatory-figures with all three slices independently closed at 86db201 and fresh arc composition pending. Arc 03 remains unopened. |
 | depends-on | Mathscribe 0.1.0, Plotters, a compatible mdBook host and local rendering resources. EPUB and the real sibling are later integration dependencies. |
 | blocks | The illustrated Chapter 65 authoring workflow in Open Tone Harmony |
 | related | calyau/mathscribe Project 01, calyau/mdbook-mathscribe Project 01, music-comp/mdbook-fermata, cnbb/open-tone-harmony |

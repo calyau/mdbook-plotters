@@ -1,6 +1,6 @@
 # Arc 02 · Explanatory figures
 
-**Active · v1.2 · 30 December 2026**
+**Awaiting fresh composition · v1.3 · 30 December 2026**
 
 Deliver inline and shared Mathscribe documents, finite generated series, aligned panels, automatic native MathML, reference lines, named selections and pair annotations, explicit geometry and a shipped HTML exercise book. Preserve the complete project design and exercise matrix, P2/P7/P8 and Duncan's P10 book-wide style decision. Arc 01 is integrated on main d1d0d907200f74390d64b81d0e91014fc6ac0605. Arc 02 source branch is feature/explanatory-figures. No main edit, push, merge, release, sibling mutation or Arc 03 execution is authorized.
 
@@ -8,7 +8,7 @@ Deliver inline and shared Mathscribe documents, finite generated series, aligned
 |---|---|---|
 | 01 · Computed panels | Raw explicit geometry and line modes, inline/file/generated documents, independent full domains and viewport, aligned panels, equations, reader tables and usable HTML examples | closed locally at adc7ea3 |
 | 02 · Explained results | Full-precision parameter replay and precision policy, named reference lines, point/pair annotations, label vocabulary, numeric tick labels, clipping/no-match, complete numerical exercise matrix | closed locally at ecb5aa5 |
-| 03 · Book-wide styles | Named book-root themes and precedence, measured typography and callout layout, local font provisioning, complete polished author exercise book and rebuild/package composition | active |
+| 03 · Book-wide styles | Named book-root themes and precedence, measured typography and callout layout, local font provisioning, complete polished author exercise book and rebuild/package composition | closed locally at 86db201 |
 
 The first two-panel HTML candidate is delivered early to root for actual offline WebKit desktop/phone review during CC work. The complete shared C2 fence lands by Slice 03. No annotations/themes are claimed in Slice 01. Every increment ships real author examples and guide wiring. Versioned registry Mathscribe 0.1.0 and mdBook 0.5.4 remain the dependency and host contract. HTML-only remains explicit. EPUB, actual sibling both-order composition, publication/edition acceptance and final project acceptance stay Arc 03/project gates. P8 is closed only for the assigned HTML share, with publication typography and EPUB limits explicit.
 
@@ -33,3 +33,12 @@ The complete parameter, precision, reference and global point/pair semantics are
 Root's final-increment reader requirements remain explicit. Use the planned 17-to-18 text, show all note names that fit on the Nearest key axis, provide readable measured callouts, reclaim mobile figure margins and keep primary prose free of duplicated raw tuples and internal selection/status strings. Full precision and identity remain available through data and appropriate disclosures.
 
 - v1.2 · 2026-12-30 · Slice 02 independently closed without scope loss. Slice 03 opens for the complete book-wide style and HTML typography contract.
+
+
+## Slice 03 bubble-up
+
+Book-root themes, exact precedence, selected-font identity, measured aligned typography, readable callouts and the complete HTML author book are independently accepted at 86db201. Two refinements repaired supported large-ink layout and complete pair reader alternatives. Root's complete SVG/phone checks and CDC's own extracted-package replay agree on the tested examples. All child ledgers and retrospectives are complete. No new slice or resequencing is required.
+
+The final capability still needs the separately selected no-history composition reviewer. The arc closing report records the assembled contract and pending A1–A6 gate. Project P2/P7/P10 and the HTML share of P8 have proposed evidence but are not independently arc-accepted until that verdict. EPUB, real sibling composition, publication and Duncan's project acceptance retain their original gates. No Arc 03 is opened.
+
+- v1.3 · 2026-12-30 · Slice 03 independently closed. Three planned increments are locally complete and fresh arc composition is pending.

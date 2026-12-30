@@ -114,3 +114,50 @@ The two independent vertical-ink counterexamples remain recorded above and in CD
 No durable supporting artifacts were added under artifacts/. Source tests are deliverables. Temporary package, host, preview and raster paths are recorded above.
 
 CC explicitly releases source/index and this closing-report.md to CDC now. No further source or planning edits will be made under this assignment.
+
+## Refinement 02 · 30 December 2026
+
+### Assignment and preflight
+
+The active assignment is cc-prompt-iteration02.md at planning 67d19cc. Source began clean at 9be218864317b70e3dbdff61b3592f59e4ae53c0 on feature/explanatory-figures. The proposed delivery is 86db201c8dedf670dd8c0c7b634421659ae1e2f6 on the same branch. Source and index are clean. The local commit contains adjacent Codex and Billo AI co-author trailers in one paragraph, verified through parsed trailers. No planning commit or external action occurred.
+
+The complete refinement prompt, slice plan and ledger, CDC verification and current closing report were read. The predecessor prompts, design Numerical meaning and labels rules 3–5, computed annotation projection and HTML rendering were inspected. The preflight went to CDC before mutation. Earlier reports and findings remain intact.
+
+CDC's installed witness drew a valid 22–23 pair while its primary text contained only 22. A literal custom label could omit both coordinates. The original structured endpoints were correct. The repair generates the default label after validating both ordered endpoints, and provides a collapsed semantic table for every matched pair. The table is identified as full precision. Authored labels remain resolved and escaped once in the primary reading path. A clipped pair retains both endpoints in the disclosure while its whole mark remains suppressed. No-match produces no endpoint table.
+
+### Fresh and retained row evidence
+
+All rows are proposed done pending independent CDC verification.
+
+| Row | Status | Evidence |
+|---|---|---|
+| T1 | done | Retained strict theme precedence, local paths, validation and no-write failures pass. No theme resolution changed. |
+| T2 | done | Retained selected and unused theme/font identity and scientific invariance tests pass. The fresh installed replay confirms explicit alternative stability. |
+| T3 | done | Retained measured headings, actual glyph and callout bounds, aligned plot geometry, exact ticks and independently mapped SVG marks pass. No layout algorithm changed. |
+| T4 | done | Retained global selection, ordered pairs, clipping, reference, collision and fallback checks pass. The irregular default test proves the successor of 2 is 5. |
+| T5 | done | New public-binary HTML tests cover the default pair, literal Same key, a token label naming both coordinates, a clipped pair and a no-match. Tables contain the actual endpoints and explicitly identify full precision. The primary label appears once. Root checked the expanded reader witnesses in WebKit at 390px. |
+| T6 | done | The verified extracted package was installed into a distinct prefix. All shipped examples and the additional reader witnesses build through actual mdBook 0.5.4. The separate host replay confirms stable repeats, independent edits, read-only source preservation and failure without new assets. |
+
+### Gates and review paths
+
+Cargo fmt --check, strict offline locked all-target/all-feature clippy, cargo test --offline --locked --all-features, cargo doc --offline --locked --no-deps and cargo package --offline --locked passed. All 49 tests pass. The verified 61-file package SHA-256 is b3ef7d2f4c3211e10d77e42d4d8a2f78e982b6083a8474c2e70fc8e20fe68676.
+
+The package was extracted and installed into /private/tmp/plotters-s03-refine02.kcA0rg/install. The packaged host witness chapter is /private/tmp/plotters-s03-refine02.kcA0rg/staged-book/book/study/index.html. The initial complete reader preview checked by root is /private/tmp/plotters-s03-reader02.DVlQig/book/book/study/index.html.
+
+The packaged replay retained all 30 read-only source byte/mode entries and 11 stable repeated figure identities. Separate data, parameter, equation, precision, theme and font edits changed six, three, three, one, ten and ten figures respectively. Every edit was restored. The invalid theme failed without new assets. The additional packaged witness build checked the default, literal, named, clipped, irregular and no-match cases.
+
+### Failures and limits
+
+The first owned witness rebuild lacked the preprocessor on PATH. Rebuilding with the freshly compiled binary on PATH passed. The independent package build used its own installed binary. All previous typography findings and successful reader checks remain recorded above. The earlier default pair witness is resolved without changing scientific values, public grammar, theme precedence or layout algorithms. EPUB and actual sibling composition remain later gates.
+
+### Bubble-up to the arc
+
+1. The style increment is proposed complete at 86db201c8dedf670dd8c0c7b634421659ae1e2f6. Both ordered endpoints are available to readers for every matched pair, including custom labels and clipped results.
+2. No structural resequencing is needed. The separate fresh composition review can proceed after independent acceptance of this repair.
+3. The specified-versus-delivered diff retains T1 precedence and validation, T2 effective identity and isolation, T3 measured aligned geometry and actual glyphs, T4 bounded labels and fallback, T5 complete accessible reader examples and pair results, and T6 offline package and host replay. The repair changes only default pair wording and the semantic endpoint disclosure. No scientific policy or scope changed.
+
+### Artifact inventory and ownership return
+
+No durable supporting artifacts were added under artifacts/. Tests are source deliverables. Temporary package, host and reader paths are recorded above.
+
+CC explicitly releases source/index and this closing-report.md to CDC now. No further source or planning edits will be made under this assignment.
