@@ -1,5 +1,7 @@
 use anyhow::{Context, Result, bail};
-use mathscribe::{DataScalar, DocumentEvaluation, RowOffset, ValueRef};
+use mathscribe::{
+    DataScalar, DocumentEvaluation, PublicationError, RowOffset, TableColumn, ValueRef,
+};
 
 fn valid_name(s: &str, path: bool) -> bool {
     !s.is_empty()
@@ -9,6 +11,35 @@ fn valid_name(s: &str, path: bool) -> bool {
                     .bytes()
                     .all(|c| c.is_ascii_alphanumeric() || c == b'_' || (!path && c == b'-'))
         })
+}
+
+// Validate names independently of whether a selection has a first coordinate.
+fn validate_unmatched_binding(reference: ValueRef<'_>, run: &DocumentEvaluation) -> Result<()> {
+    match reference {
+        ValueRef::SelectedColumn { column, .. } if run.column(column).is_none() => {
+            return Err(PublicationError::UnknownName(column.into()).into());
+        }
+        ValueRef::SelectedField { path, .. } => {
+            let publication = run.publication();
+            let table = publication.table(&[TableColumn::Coordinate], None)?;
+            let mut failure = None;
+            for row in table.rows() {
+                match publication.resolve(ValueRef::Field {
+                    path,
+                    coordinate: row.coordinate(),
+                }) {
+                    Ok(_) => return Ok(()),
+                    Err(error) => failure = Some(error),
+                }
+            }
+            if let Some(error) = failure {
+                return Err(error).with_context(|| format!("unknown or unusable field {path}"));
+            }
+            bail!("cannot validate field {path} without input coordinates");
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 // Resolve a closed set of tokens. Missing matches still undergo syntax checks.
@@ -74,6 +105,8 @@ pub(crate) fn resolve(
                 };
                 if let Some(reference) = reference {
                     if !matched && !matches!(reference, ValueRef::Parameter(_)) {
+                        validate_unmatched_binding(reference, run)
+                            .with_context(|| format!("label token {token}"))?;
                         continue;
                     }
                     let cell = run

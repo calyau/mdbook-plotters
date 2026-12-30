@@ -503,3 +503,146 @@ label="{unknown}"
     let (data, _, _) = success(root.path(), &request);
     assert_eq!(data["panels"][0]["annotations"][0]["status"], "no-match");
 }
+
+#[test]
+fn no_match_checks_bindings_without_requiring_selected_coordinates() {
+    let root = setup();
+    let dir = root.path().join("src/study/calculations");
+    let doc = r#"schema=1
+id="single"
+[domain]
+variable="n"
+start=1
+end=1
+step=1
+[symbols]
+n="n"
+y="y"
+[derive.y]
+expression="next(n)"
+description="Next coordinate"
+[select.none]
+symbol="n_s"
+first="n < 0"
+[select.one]
+symbol="n_o"
+first="n == 1"
+"#;
+    fs::write(dir.join("single.toml"), doc).unwrap();
+    let fence = r#"calculation="calculations/single.toml"
+type="line"
+y="field:n"
+[[annotate]]
+selection="none"
+label="{result:y} {field:n} {next:n} {param:missing}"
+"#;
+    let out = run(root.path(), fence);
+    assert!(!out.status.success());
+    for token in [
+        "{result:typo}",
+        "{field:typo}",
+        "{next:typo}",
+        "{param:typo}",
+    ] {
+        let request = fence.replace("{result:y} {field:n} {next:n} {param:missing}", token);
+        assert!(!run(root.path(), &request).status.success(), "{token}");
+    }
+    let request = fence.replace(" {param:missing}", "");
+    let (data, _, _) = success(root.path(), &request);
+    assert_eq!(data["panels"][0]["annotations"][0]["status"], "no-match");
+    let matched = request
+        .replace("selection=\"none\"", "selection=\"one\"")
+        .replace("{result:y} {field:n} {next:n}", "{result:y}");
+    let out = run(root.path(), &matched);
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("unavailable coordinate"));
+    let path = dir.join("population.json");
+    let mut rows: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    rows[0]["extra"] = json!("present later");
+    fs::write(path, serde_json::to_vec(&rows).unwrap()).unwrap();
+    let sparse = r#"variant="fast"
+calculation="calculations/population.toml"
+type="line"
+y="column:rate"
+[[annotate]]
+selection="slow"
+label="{field:extra} {next:extra}"
+"#;
+    let (data, _, _) = success(root.path(), sparse);
+    assert_eq!(data["panels"][0]["annotations"][0]["status"], "no-match");
+}
+
+#[test]
+fn emitted_tables_use_published_precision() {
+    let root = setup();
+    for (precision, display) in [(0, "99"), (2, "98.95"), (15, "98.954592230367936")] {
+        let request = format!(
+            "variant=\"rounding\"\n{}",
+            SHARED.replace("precision = 2", &format!("precision = {precision}"))
+        );
+        let (data, _, html) = success(root.path(), &request);
+        assert!(
+            html.contains(&format!("<tr><td>17</td><td>{display}</td></tr>")),
+            "{precision}: {:?}",
+            html.lines().find(|l| l.contains("<tr><td>17</td>"))
+        );
+        assert_eq!(
+            data["panels"][0]["points"][16][1].as_f64().unwrap(),
+            98.95459223036794
+        );
+        assert_eq!(first(&data, 0), 18.);
+    }
+}
+
+#[test]
+fn variants_are_independent_in_one_host_invocation() {
+    let root = setup();
+    let requests = [
+        format!("variant=\"narrow\"\n{SHARED}"),
+        SHARED.to_owned(),
+        format!("variant=\"rounding\"\n{SHARED}"),
+        format!("variant=\"narrow\"\n{SHARED}"),
+    ];
+    let fence = requests.join("\n```\n```plotters\n");
+    let out = run(root.path(), &fence);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let book: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let html = book["items"][0]["Chapter"]["content"].as_str().unwrap();
+    let names: Vec<_> = html
+        .split("href=\"plots/")
+        .skip(1)
+        .map(|s| s.split('"').next().unwrap())
+        .filter(|s| s.ends_with(".svg"))
+        .collect();
+    assert_eq!(names.len(), 4);
+    let mut identities = Vec::new();
+    for (name, (expected, threshold)) in names.iter().zip(
+        [19., 17., 18., 19.]
+            .into_iter()
+            .zip([90., 100., 98.953, 90.]),
+    ) {
+        let data: Value = serde_json::from_slice(
+            &fs::read(
+                root.path()
+                    .join("src/study/plots")
+                    .join(name.replace(".svg", ".json")),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(first(&data, 0), expected);
+        assert_eq!(first(&data, 1), 22.);
+        assert_eq!(
+            data["panels"][0]["references"][0]["value"]
+                .as_f64()
+                .unwrap(),
+            threshold
+        );
+        identities.push(*name);
+    }
+    assert_eq!(identities[0], identities[3]);
+}

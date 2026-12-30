@@ -88,7 +88,7 @@ fn link_from(chapter: &Path, asset: &Path) -> Result<String> {
     Ok(out.join("/"))
 }
 
-fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> String {
+fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> Result<String> {
     let caption = r.caption.as_deref().unwrap_or("Plot");
     let alt = r
         .alt
@@ -129,8 +129,22 @@ fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> String {
         let lo = p.domain.iter().copied().fold(f64::INFINITY, f64::min);
         let hi = p.domain.iter().copied().fold(f64::NEG_INFINITY, f64::max);
         out.push_str(&format!("<details><summary>Plotted coordinates</summary>\n<p>Plotted range {first}–{last}. Complete valid domain {lo}–{hi} ({} values).</p>\n<table><thead><tr><th scope=\"col\">{}</th><th scope=\"col\">{}</th></tr></thead><tbody>\n", p.domain.len(), escape(&p.x_label), escape(&p.y_label)));
-        for (x, y) in &p.points {
-            out.push_str(&format!("<tr><td>{x}</td><td>{y}</td></tr>\n"));
+        if r.source.is_none() && p.display_values.len() != p.points.len() {
+            bail!(
+                "computed table values must match plotted points for panel {}",
+                p.title
+            );
+        }
+        for (i, (x, y)) in p.points.iter().enumerate() {
+            let value = if r.source.is_some() {
+                y.to_string()
+            } else {
+                p.display_values[i].clone()
+            };
+            out.push_str(&format!(
+                "<tr><td>{x}</td><td>{}</td></tr>\n",
+                escape(&value)
+            ));
         }
         out.push_str("</tbody></table>\n</details>\n");
         for reference in &p.references {
@@ -158,7 +172,7 @@ fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> String {
         out.push_str("</section>\n");
     }
     out.push('\n');
-    out
+    Ok(out)
 }
 
 fn asset_digest(r: &Request, data: &[u8], style: &style::Style) -> Result<String> {
@@ -370,7 +384,7 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
                 };
                 let svg_link = link_from(rendered, &rel_dir.join(format!("{stem}.svg")))?;
                 let data_link = link_from(rendered, &rel_dir.join(format!("{stem}.json")))?;
-                Ok((asset, html(&r, &f, &svg_link, &data_link)))
+                Ok((asset, html(&r, &f, &svg_link, &data_link)?))
             };
             let (asset, text) = prepare()
                 .with_context(|| format!("chapter {}, line {}", chapter.name, fence.line))?;
