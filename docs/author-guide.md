@@ -3,9 +3,8 @@
 ## Provision and install
 
 Use Rust 1.95.0 for this plugin. Install mdBook 0.5.4 and mdbook-epub
-0.5.4 and put both on PATH. The Fermata tools used for the examples are
-available at /Users/oubiwann/lab/music-comp/mdbook-fermata/.tools/bin on
-the development machine. The default mdBook 0.4.52 has a different protocol.
+0.5.4 and put both on PATH. Check the versions with the commands below.
+mdBook 0.4.52 uses a different preprocessor protocol.
 The published mdbook-epub 0.5.4 manifest requires Rust 1.96 to build.
 Provision the renderer with a compatible toolchain and cache its locked
 dependencies while network access is available. For the paired book also
@@ -44,11 +43,22 @@ The install above builds the package in a separate prefix. Keep the original
 package read-only if desired. Staging enables writes and owner write access
 only in the new copy.
 
-Keep this WORK directory for the remaining commands. Install the accepted Mathscribe
-executable into a separate prefix and add its bin directory to PATH for the
-paired route. Run its supports html and supports epub commands to check
-capabilities. An HTML-only sibling supports paired HTML. Both editions
-require an EPUB-capable sibling. The standalone route requires neither.
+Keep this WORK directory for the remaining commands. For the paired route,
+set MATHSCRIBE_PACKAGE to the extracted, accepted Mathscribe source directory
+with its locked dependencies cached. Install into a separate prefix and check
+the executable capabilities.
+
+~~~sh
+: "${MATHSCRIBE_PACKAGE:?Set this to the extracted Mathscribe source directory}"
+cargo +1.95.0 install --offline --locked --path "$MATHSCRIBE_PACKAGE" --root "$WORK/mathscribe"
+export PATH="$WORK/mathscribe/bin:$PATH"
+mdbook-mathscribe supports html
+mdbook-mathscribe supports epub
+~~~
+
+An HTML-only sibling supports paired HTML. Both editions require an
+EPUB-capable sibling. The standalone route requires neither. The EPUB
+capability check returns a nonzero status for the HTML-only executable.
 
 ## Build the shipped books
 
@@ -274,6 +284,46 @@ expression = "rate"
 ```
 ````
 
+The ideal formula uses (n + 1) / n and includes coordinate 128.
+The successor form below ends at 127 because the generated domain ends
+at 128.
+
+~~~~markdown
+```plotters
+calculation = "calculations/ideal-next.toml"
+type = "line"
+y = "column:interval"
+caption = "Ideal intervals using the next generated coordinate."
+[equation]
+expression = "interval"
+```
+~~~~
+
+For the population example, the standalone book declares the following
+variant. The default first slow sample is 2. The doubled scale has no match.
+
+~~~toml
+[preprocessor.plotters.variants.fast]
+scale = 2
+~~~
+
+~~~~markdown
+```plotters
+calculation = "calculations/population.toml"
+variant = "fast"
+type = "line-points"
+y = "column:rate"
+caption = "Doubled population growth scale."
+[equation]
+expression = "rate"
+[[reference]]
+parameter = "threshold"
+[[annotate]]
+selection = "slow"
+label = "First slow sample {first}"
+```
+~~~~
+
 ### Explicit geometry
 
 ````markdown
@@ -422,6 +472,16 @@ different style leaves the figure unchanged. Scientific values and
 calculation identity remain independent of presentation.
 
 
+The raw-scatter lesson also shows a literal include. Escape its opener in
+the Markdown source when demonstrating it to readers. For an active include,
+provide the named file beside the chapter and remove the escape.
+
+~~~~markdown
+```text
+\{{#include value.txt}}
+```
+~~~~
+
 ## Edit and rebuild the staged book
 
 The paired chapter uses `{{#ms harmonics param:threshold}}`,
@@ -446,10 +506,73 @@ changing the interval equation or its numeric domain.
 
 Change figure precision from 2 to 0 or 15 to compare labels and tables
 with full-precision JSON values. Display precision participates in publication
-identity. Change the selected theme colour, then restore it and select a licensed local font file with its matching family name. Keep the font licence
+identity. Change the selected theme colour, then restore it and select a licensed local font file with its matching
+family name. Keep the font licence
 and provenance. These presentation changes affect figure identity and
 appearance. Calculation values remain the same. Use a fresh staged copy to
 restore all original files.
+
+For repeatable individual edits, save this script as `$WORK/edit.py` and
+run it against a fresh staged paired book. The font case requires an
+appropriately licensed local font and its actual family name in
+`FONT_FILE` and `FONT_FAMILY`.
+
+~~~python
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+
+root, case = Path(sys.argv[1]), sys.argv[2]
+def replace(path, old, new):
+    text = path.read_text()
+    assert old in text
+    path.write_text(text.replace(old, new, 1))
+
+if case == "data":
+    path = root / "src/data/c2.json"
+    data = json.loads(path.read_text())
+    data["series"][17]["frequency_hz"] *= 1.001
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+elif case == "equation":
+    replace(root / "src/calculations/harmonics.toml", "1200 * log2", "1201 * log2")
+elif case == "parameter":
+    path = root / "book.toml"
+    text = path.read_text()
+    assert text.count("threshold = 90") == 2
+    path.write_text(text.replace("threshold = 90", "threshold = 95"))
+elif case == "precision":
+    replace(root / "src/study/README.md", "precision = 2", "precision = 15")
+elif case == "theme":
+    replace(root / "theme/plots.toml", "#00696f", "#1050a0")
+elif case == "font":
+    source = Path(os.environ["FONT_FILE"])
+    family = os.environ["FONT_FAMILY"]
+    destination = root / "theme/fonts" / source.name
+    shutil.copy(source, destination)
+    path = root / "theme/plots.toml"
+    replace(path, 'font = "Latin Modern Math"', 'font = ' + json.dumps(family))
+    replace(path, "theme/fonts/LatinModernMath-Regular.otf",
+            "theme/fonts/" + source.name)
+else:
+    raise ValueError(case)
+~~~
+
+~~~sh
+for case in data equation parameter precision theme font; do
+  bash "$ROOT/scripts/stage-example.sh" --example paired-figures --editions both --output "$WORK/edit-$case"
+  python3 "$WORK/edit.py" "$WORK/edit-$case" "$case"
+  mdbook build "$WORK/edit-$case"
+  mdbook-plotters finalize-epub "$WORK/edit-$case/book/epub/Paired figures.epub" "$WORK/edit-$case/book/Revised.epub"
+done
+~~~
+
+Inspect each revised chapter, projection and EPUB. The data change moves
+intervals 17 and 18 while the supplied keys stay fixed. The equation change
+updates the formula and values. The threshold changes selections. Precision,
+theme and font preserve numeric coordinates. Restore by using the original
+packaged example to create a new staged book.
 
 Public native document locations and input IDs are relative to the book's
 source directory. Their input version is `unversioned` and schema is
