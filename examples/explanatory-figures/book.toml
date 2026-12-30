@@ -1,5 +1,5 @@
 [book]
-title = "Scientific figure studies"
+title = "Scientific figures"
 src = "src"
 
 [preprocessor.plotters]
@@ -9,5 +9,17 @@ before = ["links"]
 renderers = ["html"]
 assets = "plotters-assets"
 allow-source-writes = false
+
+[preprocessor.plotters.variants.near]
+threshold = 95
+
+[preprocessor.plotters.variants.narrow]
+threshold = 90
+
+[preprocessor.plotters.variants.rounding]
+threshold = 98.953
+
+[preprocessor.plotters.variants.fast]
+scale = 2
 
 [output.html]

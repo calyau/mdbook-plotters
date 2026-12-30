@@ -1,13 +1,22 @@
 use crate::{
     assets::read_source,
-    figure::{Figure, Panel, digest, padded},
+    figure::{Annotation, Figure, Panel, Reference, digest, padded},
+    labels,
     request::Request,
 };
 use anyhow::{Context, Result, bail};
 use mathscribe::{
-    CoordinateRange, DataRequest, DataResolver, Document, InputSource, NumericColumn, OrderedData,
+    CoordinateRange, DataRequest, DataResolver, DisplaySettings, Document, InputSource,
+    NumericColumn, OrderedData, TableColumn, ValueRef,
 };
-use std::path::{Path, PathBuf};
+use std::{
+    collections::{HashMap, HashSet},
+    path::{Path, PathBuf},
+};
+
+fn numeric_key(value: f64) -> u64 {
+    if value == 0.0 { 0 } else { value.to_bits() }
+}
 
 #[derive(Debug)]
 struct ResolveError(anyhow::Error);
@@ -45,15 +54,29 @@ impl DataResolver for Resolver<'_> {
     }
 }
 
-pub(crate) fn project(
-    r: &Request,
-    root: &Path,
-    chapter_dir: &Path,
-    virtual_name: &str,
-    allowed: &[PathBuf],
-    fence_body: &str,
-    fence_line: usize,
-) -> Result<Figure> {
+pub(crate) type Variants = HashMap<String, HashMap<String, f64>>;
+
+#[derive(Clone, Copy)]
+pub(crate) struct ProjectContext<'a> {
+    pub root: &'a Path,
+    pub chapter_dir: &'a Path,
+    pub virtual_name: &'a str,
+    pub allowed: &'a [PathBuf],
+    pub fence_body: &'a str,
+    pub fence_line: usize,
+    pub variants: &'a Variants,
+}
+
+pub(crate) fn project(r: &Request, context: &ProjectContext<'_>) -> Result<Figure> {
+    let ProjectContext {
+        root,
+        chapter_dir,
+        virtual_name,
+        allowed,
+        fence_body,
+        fence_line,
+        variants,
+    } = *context;
     let mut panels = Vec::new();
     let (source, sha256, run_identity) = if let Some(source) = &r.source {
         let (logical, bytes) = read_source(root, chapter_dir, source, allowed)
@@ -91,6 +114,10 @@ pub(crate) fn project(
                 mathml: None,
                 equation: None,
                 x_ticks: None,
+                y_ticks: vec![],
+                display_values: vec![],
+                references: vec![],
+                annotations: vec![],
             });
         }
         (logical, digest(&bytes), None)
@@ -152,6 +179,21 @@ pub(crate) fn project(
             document.evaluate(&mut resolver, &[])
         }
         .context("evaluate calculation document")?;
+        let run = if let Some(name) = &r.variant {
+            let overrides = variants
+                .get(name)
+                .with_context(|| format!("unknown variant {name}"))?;
+            let values: Vec<_> = overrides.iter().map(|(k, v)| (k.as_str(), *v)).collect();
+            run.replay(&values)
+                .with_context(|| format!("replay variant {name}"))?
+        } else {
+            run
+        };
+        let run = if let Some(precision) = r.precision {
+            run.with_display_settings(DisplaySettings::new(precision)?)
+        } else {
+            run
+        };
         let publication = run.publication();
         for (i, p) in r.panels()?.iter().enumerate() {
             let project_panel = || -> Result<Panel> {
@@ -201,6 +243,110 @@ pub(crate) fn project(
                     crate::request::Axis::Labelled(a) => a.label.clone().unwrap_or(default_label),
                     _ => default_label,
                 };
+                let mut references = Vec::new();
+                for reference in p.references {
+                    let value = run
+                        .parameters()
+                        .iter()
+                        .find(|(name, _)| name == &reference.parameter)
+                        .with_context(|| format!("unknown parameter {}", reference.parameter))?
+                        .1;
+                    let label = if let Some(template) = &reference.label {
+                        labels::resolve(template, &run, None, true)?
+                    } else {
+                        let cell =
+                            publication.resolve(ValueRef::Parameter(&reference.parameter))?;
+                        let unit = cell.unit().map_or(String::new(), |u| format!(" {u}"));
+                        format!("{}: {}{unit}", reference.parameter, cell.text())
+                    };
+                    references.push(Reference {
+                        parameter: reference.parameter.clone(),
+                        value,
+                        label,
+                    });
+                }
+                let mut annotations = Vec::new();
+                for a in p.annotations {
+                    let selection = run
+                        .selection(&a.selection)
+                        .with_context(|| format!("unknown selection {}", a.selection))?;
+                    let matched = selection.first().is_some();
+                    let label = labels::resolve(
+                        a.label.as_deref().unwrap_or("{first}"),
+                        &run,
+                        Some(&a.selection),
+                        matched,
+                    )?;
+                    let highlight = a.highlight.clone().unwrap_or_else(|| "point".into());
+                    let shade = a.shade.is_some();
+                    let mut endpoints = Vec::new();
+                    let mut status = "no-match";
+                    if matched {
+                        let annotation = publication.annotation(&a.selection, column, viewport)?;
+                        endpoints.push((
+                            annotation.point().coordinate() as f64,
+                            annotation.point().y(),
+                        ));
+                        if highlight == "pair" {
+                            let table = publication.table(&[TableColumn::Coordinate], None)?;
+                            let next = table
+                                .rows()
+                                .get(annotation.matched().ordered_index() + 1)
+                                .context("selected pair has no successor")?
+                                .coordinate();
+                            let index = full
+                                .points()
+                                .binary_search_by_key(&next, |v| v.coordinate())
+                                .map_err(|_| {
+                                    anyhow::anyhow!("selected pair successor has undefined Y")
+                                })?;
+                            let point = &full.points()[index];
+                            endpoints.push((next as f64, point.y()));
+                            if shade && endpoints[0].1 != endpoints[1].1 {
+                                bail!("row shade requires equal numeric Y");
+                            }
+                        }
+                        let visible = endpoints.iter().all(|(x, _)| {
+                            r.range()
+                                .is_none_or(|[lo, hi]| *x >= lo as f64 && *x <= hi as f64)
+                        });
+                        status = if visible { "visible" } else { "clipped" };
+                    }
+                    annotations.push(Annotation {
+                        selection: a.selection.clone(),
+                        highlight,
+                        shade,
+                        status: status.into(),
+                        endpoints,
+                        label,
+                    });
+                }
+                let mut y_ticks: Vec<(f64, String)> = Vec::new();
+                if let crate::request::Axis::Labelled(axis) = p.y
+                    && let Some(field) = &axis.tick_labels
+                {
+                    let path = field.strip_prefix("field:").context("invalid tick label")?;
+                    let mut labels_by_value: HashMap<u64, String> = HashMap::new();
+                    let visible_values: HashSet<_> = visible
+                        .points()
+                        .iter()
+                        .map(|p| numeric_key(p.y()))
+                        .collect();
+                    for point in full.points() {
+                        let label = labels::tick_text(&run, path, point.coordinate())?;
+                        let key = numeric_key(point.y());
+                        if let Some(previous) = labels_by_value.get(&key) {
+                            if previous != &label {
+                                bail!("conflicting tick labels at numeric Y {}", point.y());
+                            }
+                        } else {
+                            labels_by_value.insert(key, label.clone());
+                            if visible_values.contains(&key) {
+                                y_ticks.push((point.y(), label));
+                            }
+                        }
+                    }
+                }
                 Ok(Panel {
                     title: p.title.into(),
                     kind: p.kind.into(),
@@ -215,6 +361,14 @@ pub(crate) fn project(
                     y_label,
                     mathml,
                     equation,
+                    y_ticks,
+                    display_values: visible
+                        .points()
+                        .iter()
+                        .map(|v| v.cell().text().to_owned())
+                        .collect(),
+                    references,
+                    annotations,
                     x_ticks: r.range().zip(r.tick_step()).map(|([lo, hi], step)| {
                         let count = (hi as i128 - lo as i128) / step as i128 + 1;
                         (0..count)
@@ -259,6 +413,8 @@ pub(crate) fn project(
             .iter()
             .map(|v| v.1)
             .fold(f64::NEG_INFINITY, f64::max);
+        let lo = p.references.iter().fold(lo, |v, r| v.min(r.value));
+        let hi = p.references.iter().fold(hi, |v, r| v.max(r.value));
         let (yl, yh) = padded(lo, hi)?;
         p.bounds = [xl, xh, yl, yh];
     }

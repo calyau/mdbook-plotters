@@ -148,3 +148,53 @@ Each figure offers a full-size SVG, a JSON projection and a labelled
 coordinate table. The JSON retains the complete valid domain and the
 visible full-precision coordinates. The example inputs are attributed
 in the adjacent fixture directories. No calculation executes code.
+
+## Explain a calculation
+
+Use a computed figure's `precision` to choose 0–15 decimal places in the
+coordinate table and published labels. The JSON retains full numeric values.
+A reference names an effective parameter. An annotation names a selection
+and defaults to a point at its first match in the complete calculation.
+
+```toml
+precision = 2
+calculation = "calculations/harmonics.toml"
+type = "line-points"
+y = "column:interval"
+[[reference]]
+parameter = "threshold"
+label = "{param:threshold} cents"
+[[annotate]]
+selection = "first-below"
+label = "{first} to {next:partial} ({result:interval})"
+```
+
+Labels accept `{param:name}`, and annotations also accept `{first}`,
+`{field:path}`, `{next:path}` and `{result:name}`. Use doubled braces for
+literal braces. Values use the published display settings and include units
+when available. Titles, captions and alt text remain literal.
+
+For a consecutive pair set `highlight = "pair"`. Add `shade = "row"` when
+both numeric Y values agree. The next row follows the actual coordinate order.
+A clipped pair has no mark and its complete result remains in the chapter.
+A selection with no match is reported explicitly. Unknown names and missing
+required values cause the build to fail.
+
+For supplied names on numeric Y ticks, use a table such as
+`y = { value = "field:midi.number", tick-labels = "field:midi.name" }`.
+Each numeric value must have the same supplied label throughout the series.
+
+## Replay a variant
+
+Declare overrides in the book configuration and select one in a figure.
+
+```toml
+[preprocessor.plotters.variants.narrow]
+threshold = 90
+```
+
+Add `variant = "narrow"` to the figure. Each figure starts from the original
+calculation. A variant changes the effective parameters and recomputes
+selections, references and values. The example's 98.953-cent cutoff shows why
+a displayed 98.95 can remain above the cutoff at full precision. The population
+example uses the same mechanism and can produce no match.

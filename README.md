@@ -110,8 +110,8 @@ vary by browser. This profile provides fixed-width SVG figures, with up to 16 ve
 aligned panels. Computed X ranges are inclusive integer coordinates.
 A positive integer `tick-step` controls tick spacing independently of the
 calculation. Explicit ranges permit at most 512 ticks. Plot types are
-`scatter`, `line` and `line-points`. Named themes, reference lines,
-annotations, labelled numeric ticks and EPUB output remain future work.
+`scatter`, `line` and `line-points`. Reference lines, selections, variants, precision and supplied numeric tick labels
+are supported. Named themes and EPUB output remain future work.
 Fences introduced by a later mdBook include are outside this profile.
 To show a literal include in a code example, prefix the opening braces
 with a backslash to protect it from mdBook's links pass.

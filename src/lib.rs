@@ -2,6 +2,7 @@
 mod assets;
 mod computed;
 mod figure;
+mod labels;
 mod markdown;
 mod request;
 mod style;
@@ -31,6 +32,8 @@ struct Config {
     allow_source_writes: bool,
     #[serde(default)]
     data_dirs: Vec<String>,
+    #[serde(default)]
+    variants: HashMap<String, HashMap<String, serde_json::Number>>,
     #[serde(rename = "command")]
     _command: Option<String>,
     #[serde(rename = "before")]
@@ -129,7 +132,30 @@ fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> String {
         for (x, y) in &p.points {
             out.push_str(&format!("<tr><td>{x}</td><td>{y}</td></tr>\n"));
         }
-        out.push_str("</tbody></table>\n</details></section>\n");
+        out.push_str("</tbody></table>\n</details>\n");
+        for reference in &p.references {
+            out.push_str(&format!(
+                "<p>Dashed reference line {} at {}</p>",
+                escape(&reference.label),
+                reference.value
+            ));
+        }
+        for a in &p.annotations {
+            let coordinates = a
+                .endpoints
+                .iter()
+                .map(|(x, y)| format!("({x}, {y})"))
+                .collect::<Vec<_>>()
+                .join(" to ");
+            out.push_str(&format!(
+                "<p>Selection {} · {} · {} · {}</p>",
+                escape(&a.selection),
+                escape(&a.label),
+                escape(&a.status),
+                coordinates
+            ));
+        }
+        out.push_str("</section>\n");
     }
     out.push('\n');
     out
@@ -139,8 +165,9 @@ fn asset_digest(r: &Request, data: &[u8], style: &style::Style) -> Result<String
     let mut identity = serde_json::to_vec(r)?;
     identity.extend_from_slice(data);
     identity.extend_from_slice(&serde_json::to_vec(style)?);
-    identity
-        .extend_from_slice(b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;svg;panels-v2");
+    identity.extend_from_slice(
+        b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;svg;explained-v2",
+    );
     Ok(digest(&identity))
 }
 
@@ -215,11 +242,31 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
             assets: default_assets(),
             allow_source_writes: false,
             data_dirs: vec![],
+            variants: HashMap::new(),
             _command: None,
             _before: None,
             _after: None,
             _renderers: None,
         });
+    let variants = config
+        .variants
+        .iter()
+        .map(|(name, values)| {
+            let values = values
+                .iter()
+                .map(|(parameter, value)| {
+                    Ok((
+                        parameter.clone(),
+                        value
+                            .as_f64()
+                            .filter(|v| v.is_finite())
+                            .context("variant overrides must be finite numbers")?,
+                    ))
+                })
+                .collect::<Result<HashMap<_, _>>>()?;
+            Ok((name.clone(), values))
+        })
+        .collect::<Result<HashMap<_, _>>>()?;
     if !safe_component(&config.assets) {
         bail!("assets must be a single safe directory component");
     }
@@ -291,13 +338,26 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
                 );
                 let f = computed::project(
                     &r,
-                    &root,
-                    &src.join(chapter_dir),
-                    &virtual_name,
-                    &allowed,
-                    &fence.body,
-                    fence.line,
+                    &computed::ProjectContext {
+                        root: &root,
+                        chapter_dir: &src.join(chapter_dir),
+                        virtual_name: &virtual_name,
+                        allowed: &allowed,
+                        fence_body: &fence.body,
+                        fence_line: fence.line,
+                        variants: &variants,
+                    },
                 )?;
+                for panel in &f.panels {
+                    for annotation in &panel.annotations {
+                        if annotation.status == "clipped" {
+                            eprintln!(
+                                "chapter {}, line {}, panel {}, selection {} clipped",
+                                chapter.name, fence.line, panel.title, annotation.selection
+                            );
+                        }
+                    }
+                }
                 let svg = render(&f, &style)?;
                 let data = serde_json::to_vec_pretty(&f)?;
                 let stem = format!("scatter-{}", asset_digest(&r, &data, &style)?);
@@ -397,6 +457,10 @@ mod style_tests {
             mathml: None,
             equation: None,
             x_ticks: None,
+            y_ticks: vec![],
+            display_values: vec![],
+            references: vec![],
+            annotations: vec![],
         };
         let data = serde_json::to_vec(&panel).unwrap();
         let default = style::Style::default();

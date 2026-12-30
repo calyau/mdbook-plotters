@@ -54,6 +54,27 @@ pub(crate) struct Panel {
     pub mathml: Option<String>,
     pub equation: Option<String>,
     pub x_ticks: Option<Vec<f64>>,
+    pub y_ticks: Vec<(f64, String)>,
+    pub display_values: Vec<String>,
+    pub references: Vec<Reference>,
+    pub annotations: Vec<Annotation>,
+}
+
+#[derive(Serialize)]
+pub(crate) struct Reference {
+    pub parameter: String,
+    pub value: f64,
+    pub label: String,
+}
+
+#[derive(Serialize)]
+pub(crate) struct Annotation {
+    pub selection: String,
+    pub highlight: String,
+    pub shade: bool,
+    pub status: String,
+    pub endpoints: Vec<(f64, f64)>,
+    pub label: String,
 }
 
 pub(crate) fn padded(lo: f64, hi: f64) -> Result<(f64, f64)> {
@@ -135,7 +156,25 @@ impl Panel {
                         inner: RangedCoordf64::from(x_range),
                         ticks,
                     },
-                    ((yl - y_offset) / y_scale)..((yh - y_offset) / y_scale),
+                    {
+                        let range = ((yl - y_offset) / y_scale)..((yh - y_offset) / y_scale);
+                        let ticks = if self.y_ticks.is_empty() {
+                            RangedCoordf64::from(range.clone()).key_points(style.y_labels)
+                        } else {
+                            let mut values: Vec<_> = self.y_ticks.iter().map(|(y, _)| *y).collect();
+                            values.sort_by(f64::total_cmp);
+                            let stride = values.len().div_ceil(style.y_labels.max(1)).max(1);
+                            values
+                                .into_iter()
+                                .step_by(stride)
+                                .map(|y| (y - y_offset) / y_scale)
+                                .collect()
+                        };
+                        XRange {
+                            inner: RangedCoordf64::from(range),
+                            ticks,
+                        }
+                    },
                 )
                 .context("create axes")?;
             chart
@@ -172,6 +211,13 @@ impl Panel {
                     }
                 })
                 .y_label_formatter(&|v| {
+                    if let Some((_, label)) = self
+                        .y_ticks
+                        .iter()
+                        .find(|(y, _)| (*y - y_offset) / y_scale == *v)
+                    {
+                        return label.clone();
+                    }
                     let v = v * y_scale;
                     if v == 0.0 {
                         "0".to_owned()
@@ -201,6 +247,36 @@ impl Panel {
                     )))
                     .context("draw zero reference")?;
             }
+            for reference in &self.references {
+                let y = (reference.value - y_offset) / y_scale;
+                let width = (xh - xl) / 32.0;
+                chart
+                    .draw_series((0..16).map(|i| {
+                        let start = xl + (i as f64) * 2.0 * width;
+                        PathElement::new(
+                            vec![(start - offset, y), (start + width - offset, y)],
+                            color(style.ink).stroke_width(style.axis_width),
+                        )
+                    }))
+                    .context("draw dashed reference")?;
+            }
+            for annotation in self
+                .annotations
+                .iter()
+                .filter(|a| a.status == "visible" && a.shade)
+            {
+                let points = annotation
+                    .endpoints
+                    .iter()
+                    .map(|&(x, y)| (x - offset, (y - y_offset) / y_scale))
+                    .collect::<Vec<_>>();
+                chart
+                    .draw_series(std::iter::once(PathElement::new(
+                        points,
+                        color(style.grid).stroke_width((style.point_radius * 4) as u32),
+                    )))
+                    .context("draw selected row")?;
+            }
             if self.kind != "scatter" {
                 chart
                     .draw_series(std::iter::once(PathElement::new(
@@ -222,6 +298,17 @@ impl Panel {
                         )
                     }))
                     .context("draw scatter marks")?;
+            }
+            for annotation in self.annotations.iter().filter(|a| a.status == "visible") {
+                for &(x, y) in &annotation.endpoints {
+                    chart
+                        .draw_series(std::iter::once(Circle::new(
+                            (x - offset, (y - y_offset) / y_scale),
+                            style.point_radius + 3,
+                            ShapeStyle::from(&color(style.ink)).stroke_width(2),
+                        )))
+                        .context("draw selection outline")?;
+                }
             }
             root.present().context("finish SVG")?;
         }

@@ -11,6 +11,12 @@ pub(crate) struct Request {
     pub source: Option<String>,
     pub inline: Option<String>,
     pub calculation: Option<String>,
+    pub precision: Option<u8>,
+    pub variant: Option<String>,
+    #[serde(rename = "reference")]
+    pub references: Option<Vec<Reference>>,
+    #[serde(rename = "annotate")]
+    pub annotations: Option<Vec<Annotation>>,
     pub records: Option<String>,
     pub order_by: Option<String>,
     #[serde(rename = "type")]
@@ -32,6 +38,26 @@ pub(crate) struct Panel {
     pub kind: String,
     pub y: Axis,
     pub equation: Option<Equation>,
+    #[serde(rename = "reference")]
+    pub references: Option<Vec<Reference>>,
+    #[serde(rename = "annotate")]
+    pub annotations: Option<Vec<Annotation>>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Reference {
+    pub parameter: String,
+    pub label: Option<String>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Annotation {
+    pub selection: String,
+    pub label: Option<String>,
+    pub highlight: Option<String>,
+    pub shade: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -55,6 +81,7 @@ pub(crate) struct Labelled {
     pub label: Option<String>,
     pub range: Option<[i64; 2]>,
     pub tick_step: Option<i64>,
+    pub tick_labels: Option<String>,
 }
 
 impl Axis {
@@ -77,6 +104,8 @@ pub(crate) struct PanelRef<'a> {
     pub kind: &'a str,
     pub y: &'a Axis,
     pub equation: Option<&'a Equation>,
+    pub references: &'a [Reference],
+    pub annotations: &'a [Annotation],
 }
 
 impl Request {
@@ -100,6 +129,10 @@ impl Request {
                 || r.panel.is_some()
                 || r.layout.is_some()
                 || r.equation.is_some()
+                || r.precision.is_some()
+                || r.variant.is_some()
+                || r.references.is_some()
+                || r.annotations.is_some()
             {
                 bail!("raw source requires records, x and a single plot without equation");
             }
@@ -111,6 +144,8 @@ impl Request {
                 || r.kind.is_some()
                 || r.y.is_some()
                 || r.equation.is_some()
+                || r.references.is_some()
+                || r.annotations.is_some()
                 || panels.is_empty()
                 || panels.len() > MAX_PANELS
             {
@@ -129,10 +164,14 @@ impl Request {
                         && a.field.as_ref().is_some_and(|s| !s.trim().is_empty())
                         && a.value.is_none()
                         && a.range.is_none()
-                        && a.tick_step.is_none() => {}
+                        && a.tick_step.is_none()
+                        && a.tick_labels.is_none() => {}
                 Axis::Labelled(a)
                     if r.source.is_none() && a.field.is_none() && a.value.is_none() =>
                 {
+                    if a.tick_labels.is_some() {
+                        bail!("x cannot have tick-labels");
+                    }
                     if let Some([lo, hi]) = a.range {
                         let step = a.tick_step.unwrap_or(1);
                         if lo > hi
@@ -159,13 +198,27 @@ impl Request {
             let field = p.y.field();
             if field.trim().is_empty()
                 || matches!(p.y, Axis::Labelled(a) if a.range.is_some() || a.tick_step.is_some()
-                || (a.field.is_some() == a.value.is_some()) || (r.source.is_some() && a.field.is_none())
+                || (a.field.is_some() == a.value.is_some()) || (r.source.is_some() && (a.field.is_none() || a.tick_labels.is_some()))
                 || (r.source.is_none() && a.value.is_none()))
             {
                 bail!("panel {} invalid y", i + 1);
             }
             if r.source.is_none() && !field.starts_with("field:") && !field.starts_with("column:") {
                 bail!("panel {} y requires field:path or column:name", i + 1);
+            }
+            if let Axis::Labelled(a) = p.y
+                && let Some(label) = &a.tick_labels
+                && label.strip_prefix("field:").is_none_or(|s| s.is_empty())
+            {
+                bail!("panel {} y.tick-labels requires field:path", i + 1);
+            }
+            for a in p.annotations {
+                if !matches!(a.highlight.as_deref(), None | Some("point" | "pair"))
+                    || !matches!(a.shade.as_deref(), None | Some("row"))
+                    || (a.shade.is_some() && a.highlight.as_deref() != Some("pair"))
+                {
+                    bail!("panel {} invalid annotation highlight or shade", i + 1);
+                }
             }
             if let Some(e) = p.equation
                 && (field.strip_prefix("column:") != Some(e.expression.as_str())
@@ -189,6 +242,8 @@ impl Request {
                     kind: &p.kind,
                     y: &p.y,
                     equation: p.equation.as_ref(),
+                    references: p.references.as_deref().unwrap_or_default(),
+                    annotations: p.annotations.as_deref().unwrap_or_default(),
                 })
                 .collect())
         } else {
@@ -197,6 +252,8 @@ impl Request {
                 kind: self.kind.as_deref().context("missing type")?,
                 y: self.y.as_ref().context("missing y")?,
                 equation: self.equation.as_ref(),
+                references: self.references.as_deref().unwrap_or_default(),
+                annotations: self.annotations.as_deref().unwrap_or_default(),
             }])
         }
     }
