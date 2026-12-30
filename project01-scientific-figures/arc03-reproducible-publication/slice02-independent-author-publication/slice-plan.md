@@ -1,6 +1,6 @@
 # Slice 02 · Independent author publication
 
-**Open · v1.2 · 30 December 2026**
+**Closed locally · v1.3 · 30 December 2026**
 
 Finish the packaged author workflow and composition promised by Arc 03. An independently installed author follows the complete guide, builds every shipped standalone journey offline after provisioning and pairs the real sibling in both supported process orders. Normalize shared publication identity while preserving physical read/containment and private input attribution. Deliver a small complete paired example with a root-level first chapter, all local resources and one explicit publication step. Complete actual helper controls and full edition inventories/reader handoff.
 
@@ -18,7 +18,7 @@ CDC readiness is complete from inspected computed.rs Resolver/project, lib.rs si
 
 ## Assignment history
 
-Initial assignment cc-prompt.md was started and is preserved. First follow-up cc-prompt-iteration01.md returned for review at 008ee23. Current assignment cc-prompt-iteration02.md, second follow-up, active. Issued 30 December 2026 on 5ddc2e5 plus explicitly held dirty computed.rs, lib.rs, stage-example.sh and untracked examples/paired-figures. No source commit or index changes existed at the clarification handoff. Three subsequent refinement passes remain after this pass, no reset on reassignment. The newly accepted sibling EPUB pin supplements the initial HTML-only dependency under root's explicit direction without dropping the stable HTML baseline or changing project gates.
+Initial assignment cc-prompt.md was started and is preserved. First follow-up cc-prompt-iteration01.md returned for review at 008ee23. Final assignment cc-prompt-iteration02.md, second follow-up, accepted at4d97aca. Issued 30 December 2026 on 5ddc2e5 plus explicitly held dirty computed.rs, lib.rs, stage-example.sh and untracked examples/paired-figures. No source commit or index changes existed at the clarification handoff. Three subsequent refinement passes remain after this pass, no reset on reassignment. The newly accepted sibling EPUB pin supplements the initial HTML-only dependency under root's explicit direction without dropping the stable HTML baseline or changing project gates.
 
 
 ## Compatibility clarification · v1.1
@@ -31,3 +31,10 @@ The original cc-prompt.md remains issued history. cc-prompt-iteration01.md preci
 ## Review refinement · v1.2
 
 CDC independently reproduced all 62 native tests in both matrices,fmt,strict clippy and docs at 008ee23. Rust identity/physical safety is sound. The portable guide needs five consolidated corrections,offline WORK initialization,explicit external build target for read-only inputs,consistent lesson/edition contexts,valid equation syntax and exact paired attribution inventory. These existing C2/C6 obligations are preserved in cc-prompt-iteration02.md and cdc-verification.md. Rendering/science and root's current reader evidence remain unchanged. No new slice or arc change is warranted.
+
+
+## Local closure · v1.3
+
+All six rows are independently accepted at4d97aca after the exact current readonly package, complete guide, edit, real composition and resource replays. The two documentation files changed after008ee23, so pin-scoped native and attributed root reader evidence is retained alongside current consumer proof. All issued prompts and failed findings remain preserved. No further slice or scope change is needed. The arc advances to its separate fresh composition gate and project P5 stays open. See cdc-verification.md and cdc-retrospective.md.
+
+- v1.3 · 2026-12-30 · Slice02 closed locally after the second refinement and complete independent current author replay. Preserved all original obligations and known reader boundaries.
