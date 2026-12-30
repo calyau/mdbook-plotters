@@ -185,15 +185,15 @@ fn opf_edits(opf: &str, opf_path: &str, members: &HashMap<String, Vec<u8>>) -> R
             }
         } else {
             let start = item.range().start;
-            let tag_end = opf[start..]
-                .find('>')
-                .context("unterminated manifest item")?
-                + start;
-            let pos = if opf.as_bytes().get(tag_end.wrapping_sub(1)) == Some(&b'/') {
-                tag_end - 1
-            } else {
-                tag_end
-            };
+            // The source name may have a namespace prefix. Attribute values can
+            // contain '>', so insert before the first delimiter after the name.
+            let name_end = opf.as_bytes()[start + 1..]
+                .iter()
+                .position(|b| b.is_ascii_whitespace() || *b == b'/' || *b == b'>')
+                .context("unterminated manifest item name")?
+                + start
+                + 1;
+            let pos = name_end;
             edits.push((pos..pos, " properties=\"mathml\"".into()));
         }
     }
@@ -297,14 +297,19 @@ pub fn finalize_epub(input: &Path, output: &Path) -> Result<()> {
         .get("META-INF/container.xml")
         .context("missing container.xml")?;
     let container = xml(std::str::from_utf8(container)?)?;
-    let roots: Vec<_> = container
-        .descendants()
+    const CONTAINER: &str = "urn:oasis:names:tc:opendocument:xmlns:container";
+    let root = container.root_element();
+    ensure!(is(root, CONTAINER, "container"), "expected EPUB container");
+    let rootfiles: Vec<_> = root
+        .children()
+        .filter(|n| is(*n, CONTAINER, "rootfiles"))
+        .collect();
+    ensure!(rootfiles.len() == 1, "expected one container rootfiles");
+    let roots: Vec<_> = rootfiles[0]
+        .children()
         .filter(|n| {
-            is(
-                *n,
-                "urn:oasis:names:tc:opendocument:xmlns:container",
-                "rootfile",
-            ) && n.attribute("media-type") == Some("application/oebps-package+xml")
+            is(*n, CONTAINER, "rootfile")
+                && n.attribute("media-type") == Some("application/oebps-package+xml")
         })
         .collect();
     ensure!(roots.len() == 1, "expected exactly one OPF rootfile");

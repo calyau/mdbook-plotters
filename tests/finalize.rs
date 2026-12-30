@@ -12,6 +12,11 @@ const CHAPTER: &str = r#"<html xmlns="http://www.w3.org/1999/xhtml"><body><math 
 const NAV: &str = r#"<html xmlns="http://www.w3.org/1999/xhtml"><body>Navigation</body></html>"#;
 
 fn fixture(container: &str, opf: &str, chapter: &str) -> Vec<u8> {
+    fixture_named(container, opf, chapter, "chapter.xhtml")
+}
+
+fn fixture_named(container: &str, opf: &str, chapter: &str, chapter_name: &str) -> Vec<u8> {
+    let chapter_path = format!("OEBPS/{chapter_name}");
     let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
     let stored = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
     let compressed = stored.compression_method(CompressionMethod::Deflated);
@@ -19,7 +24,7 @@ fn fixture(container: &str, opf: &str, chapter: &str) -> Vec<u8> {
         ("mimetype", b"application/epub+zip".as_slice(), stored),
         ("META-INF/container.xml", container.as_bytes(), compressed),
         ("OEBPS/content.opf", opf.as_bytes(), compressed),
-        ("OEBPS/chapter.xhtml", chapter.as_bytes(), compressed),
+        (chapter_path.as_str(), chapter.as_bytes(), compressed),
         ("OEBPS/nav.xhtml", NAV.as_bytes(), compressed),
         ("OEBPS/image.png", &[0, 1, 255, 0, 128], stored),
     ] {
@@ -186,4 +191,81 @@ fn rejects_malformed_unrecognized_and_escaping_inputs_without_output() {
     }
     fs::write(&input, &duplicate).unwrap();
     assert!(!cli(&input, &output) && !output.exists());
+}
+
+#[test]
+fn rejects_wrong_container_hierarchy_without_output() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("raw.epub");
+    let output = dir.path().join("out.epub");
+    let cases = [
+        CONTAINER
+            .replace("container xmlns", "wrong xmlns")
+            .replace("</container>", "</wrong>"),
+        CONTAINER
+            .replace("<rootfiles>", "<wrong>")
+            .replace("</rootfiles>", "</wrong>"),
+        CONTAINER.replace("<rootfiles>", "<rootfiles xmlns=\"urn:wrong\">"),
+        CONTAINER
+            .replace("<rootfile ", "<wrapper><rootfile ")
+            .replace("/></rootfiles>", "/></wrapper></rootfiles>"),
+        CONTAINER.replace("</container>", "<rootfiles/></container>"),
+    ];
+    for container in cases {
+        let raw = fixture(&container, OPF, CHAPTER);
+        fs::write(&input, &raw).unwrap();
+        assert!(!cli(&input, &output), "{container}");
+        assert!(!output.exists());
+        assert_eq!(fs::read(&input).unwrap(), raw);
+    }
+}
+
+#[test]
+fn inserts_mathml_after_source_qualified_name_with_quoted_delimiter() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("raw.epub");
+    let output = dir.path().join("out.epub");
+    let original = r#"<item id="chapter" href="chapter.xhtml" media-type="application/xhtml+xml" properties="scripted"/>"#;
+    for (item, inserted) in [
+        (
+            r#"<item id="chapter" href="a>b.xhtml" media-type="application/xhtml+xml"/>"#,
+            r#"<item properties="mathml" id="chapter" href="a>b.xhtml" media-type="application/xhtml+xml"/>"#,
+        ),
+        (
+            r#"<item id="chapter" href="a>b.xhtml" media-type="application/xhtml+xml"></item>"#,
+            r#"<item properties="mathml" id="chapter" href="a>b.xhtml" media-type="application/xhtml+xml"></item>"#,
+        ),
+        (
+            r#"<p:item xmlns:p="http://www.idpf.org/2007/opf" id="chapter" href="a>b.xhtml" media-type="application/xhtml+xml"></p:item>"#,
+            r#"<p:item properties="mathml" xmlns:p="http://www.idpf.org/2007/opf" id="chapter" href="a>b.xhtml" media-type="application/xhtml+xml"></p:item>"#,
+        ),
+    ] {
+        let opf = OPF.replace(original, item);
+        assert_ne!(opf, OPF);
+        let raw = fixture_named(CONTAINER, &opf, CHAPTER, "a>b.xhtml");
+        fs::write(&input, &raw).unwrap();
+        assert!(cli(&input, &output), "{item}");
+        assert_eq!(fs::read(&input).unwrap(), raw);
+        let result = fs::read(&output).unwrap();
+        let entries = read(&result);
+        let actual = &entries
+            .iter()
+            .find(|e| e.0 == "OEBPS/content.opf")
+            .unwrap()
+            .1;
+        let expected = opf.replace(item, inserted).replace(
+            "<dc:language id=\"epub-creator-0\"",
+            "<dc:language id=\"epub-language-0\"",
+        );
+        assert_eq!(actual, expected.as_bytes());
+        let before = read(&raw);
+        for (old, new) in before.iter().zip(&entries) {
+            assert_eq!(old.0, new.0);
+            assert_eq!(old.2, new.2);
+            if old.0 != "OEBPS/content.opf" {
+                assert_eq!(old.1, new.1);
+            }
+        }
+        fs::remove_file(&output).unwrap();
+    }
 }
