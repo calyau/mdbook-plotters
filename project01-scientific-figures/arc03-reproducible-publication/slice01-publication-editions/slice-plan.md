@@ -1,6 +1,6 @@
 # Slice 01 · Publication editions
 
-**Open · v1.0 · 30 December 2026**
+**Closed locally · v1.1 · 30 December 2026**
 
 Make the accepted author figures publishable to actual local HTML and EPUB from the same full-precision projection. Implement a bounded high-resolution PNG path, portable static EPUB reader alternatives, native MathML plus a readable structural text alternative and explicit Rust CLI finalization for known renderer metadata omissions. Ship staged edition support and immediate usage documentation with the feature. Complete demonstration/guide, independent author replay and sibling/helper matrix remain Slice 02.
 
@@ -14,4 +14,9 @@ CDC author readiness is complete against inspected lib.rs process/html/render, a
 
 ## Assignment history
 
-Initial assignment cc-prompt.md was returned for review at 3ffd2e5. Current assignment is cc-prompt-iteration01.md, refinement 01, active. Issued 30 December 2026 with no predecessor. CC returns explicit source/index ownership and source revision. Refinement 01 addresses F1/F2 publication structure/insertion defects and F3 incomplete/tardy intake, as recorded in cdc-verification.md. Four further refinement passes remain after this pass, no reset through reassignment. Issued 30 December 2026, predecessor cc-prompt.md. Initial evidence and prompts remain preserved.
+Initial assignment cc-prompt.md was returned for review at 3ffd2e5. Final assignment cc-prompt-iteration01.md, refinement 01, accepted after independent review at 5ddc2e5. Issued 30 December 2026 with no predecessor. CC returns explicit source/index ownership and source revision. Refinement 01 addresses F1/F2 publication structure/insertion defects and F3 incomplete/tardy intake, as recorded in cdc-verification.md. Four further refinement passes remain after this pass, no reset through reassignment. Issued 30 December 2026, predecessor cc-prompt.md. Initial evidence and prompts remain preserved.
+
+
+## Local outcome
+
+The complete first increment and E1–E6 are independently accepted at 5ddc2e5 with one refinement. No row is deferred or dropped. Complete close report, separate verification and retrospective are linked beside this plan. Initial intake limitations remain historical and current full revalidation is explicit. The next planned increment retains complete guide/package/sibling/helper composition.

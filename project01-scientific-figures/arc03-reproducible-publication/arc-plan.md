@@ -1,12 +1,12 @@
 # Arc 03 · Reproducible publication
 
-**Active · v1.0 · 30 December 2026**
+**Active · v1.1 · 30 December 2026**
 
 Deliver scalable local HTML, high-resolution local EPUB PNG from the same drawing, complete reader alternatives, a packaged demonstration and author guide, actual edition validation and real sibling composition where supported. Retain P3/P4/P8/P9 and every project design exercise. Source baseline is main 86db201c8dedf670dd8c0c7b634421659ae1e2f6. Work is on feature/reproducible-publication. Planning baseline is 10c10e41b16512f3ef481e2416083318ae3407ea.
 
 | Slice | Usable increment | State |
 |---|---|---|
-| 01 · Publication editions | Actual HTML/EPUB figure output, bounded raster assets, static EPUB alternatives, native MathML plus readable equation alternative, explicit Rust EPUB finalizer and an early actual publication candidate | open |
+| 01 · Publication editions | Actual HTML/EPUB figure output, bounded raster assets, static EPUB alternatives, native MathML plus readable equation alternative, explicit Rust EPUB finalizer and an early actual publication candidate | closed locally at 5ddc2e5 |
 | 02 · Independent author publication | Complete packaged demo and guide, offline package/install and edit replay, real sibling in both HTML orders, real OTH helper on/off, full edition inventories and reader/print matrix | planned |
 
 Duncan authorized Arc 03 Autonomous Mode with the same models and settings as Arc 02 after root merged and pushed main/planning. CDC /root/cdc03 is OpenAI gpt-6.1-sol high. CC is a separate OpenAI gpt-6-luna high fork_turns none context. Fresh composition reviewer is a separate OpenAI gpt-6.1-sol high fork_turns none context. This is the Two-Contributor Workflow with direct sequenced handoffs, Expedited Mode, five refinement passes per slice, independent slice cdc-verification.md and fresh attributed arc cdc-verification.md. CDC owns planning/index except the assigned CC closing-report.md. During each assignment CC exclusively owns source/index and CDC suspends planning writes. Explicit ownership return precedes review. Fresh reviewer owns only its verification record and scratch outputs during review. Every commit has adjacent Codex <noreply@openai.com> and Billo AI <ai-engineering@billo.systems> co-author trailers in one paragraph.
@@ -20,3 +20,12 @@ Root agreed an explicit narrow publication finalizer, preferably Rust CLI. It pr
 ## Version History
 
 - v1.0 · 2026-12-30 · Opened the final roadmap arc after authorized Arc 02 integration. Two useful increments preserve the complete publication scope. Root confirmed explicit narrow EPUB finalization and the real sibling HTML-only boundary.
+
+
+## Slice 01 bubble-up and supplemented dependency
+
+The first increment is independently accepted at 5ddc2e5 after one bounded finalizer refinement and complete current intake revalidation. Actual installed-package editions and static full values pass, with root's actual reader/light/dark/print matrix retained and attributed. No new slice or resequencing is needed. Initial intake failure remains in the review/retrospective rather than being rewritten as timely compliance.
+
+While this slice was running, the real sibling delivered committed EPUB capability. Root explicitly authorized supplemental both-order EPUB composition at 968babe and then the independently accepted descendant 553665482630ac3b11f85eb8bd4d4d7542e78176. CDC confirmed all six sibling capability rows closed at its planning fd1dc37 and archived the exact source pin read-only into /private/tmp/mdbook-plotters-arc03/mathscribe-5536654.tar. This supplements, rather than overwrites, 46a5f80 HTML acceptance. Whole sibling project/release acceptance is not inferred. Slice 02 will exercise one clear publication step and qualify combined capabilities by actual support. Root already observed that native long sibling formulas, wide tables and provenance may clip in MuPDF narrow profiles while structural alternatives remain complete. Standalone Plotters legibility and combined composition/validation are distinct claims, with no sibling mutation.
+
+- v1.1 · 2026-12-30 · Slice 01 closed at 5ddc2e5, preserving every obligation and failure history. Root's newly available accepted sibling EPUB input supplements the original supported-order integration, with explicit capability and reader limits.
