@@ -6,6 +6,7 @@ rust-version = "1.95"
 description = "Local scientific scatter figures for mdBook"
 license = "MIT"
 readme = "README.md"
+repository = "https://github.com/calyau/mdbook-plotters"
 
 [dependencies]
 anyhow = "1"

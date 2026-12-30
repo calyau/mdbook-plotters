@@ -3,6 +3,7 @@ mod assets;
 mod figure;
 mod markdown;
 mod request;
+mod style;
 
 use anyhow::{Context, Result, bail};
 use assets::{Asset, safe_component};
@@ -15,6 +16,7 @@ use mdbook_preprocessor::{
 use request::Request;
 use serde::Deserialize;
 use std::{
+    collections::HashMap,
     io::Read,
     path::{Component, Path, PathBuf},
 };
@@ -89,10 +91,11 @@ fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> String {
         .as_deref()
         .unwrap_or("Scatter plot; complete coordinates follow in the table.");
     let mut out = format!(
-        "\n\n<figure>\n<img src=\"{}\" alt=\"{}\">\n<figcaption>{}</figcaption>\n</figure>\n<p><a href=\"{}\">Download plotted data (JSON)</a></p>\n<details><summary>Plotted coordinates</summary>\n<table><thead><tr><th scope=\"col\">{}</th><th scope=\"col\">{}</th></tr></thead><tbody>\n",
+        "\n\n<figure>\n<img src=\"{}\" alt=\"{}\">\n<figcaption>{}</figcaption>\n</figure>\n<p><a href=\"{}\">Open full-size plot (SVG)</a> · <a href=\"{}\">Download plotted data (JSON)</a></p>\n<details><summary>Plotted coordinates</summary>\n<table><thead><tr><th scope=\"col\">{}</th><th scope=\"col\">{}</th></tr></thead><tbody>\n",
         escape(svg),
         escape(alt),
         escape(caption),
+        escape(svg),
         escape(data),
         escape(&f.x_label),
         escape(&f.y_label)
@@ -102,6 +105,15 @@ fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> String {
     }
     out.push_str("</tbody></table>\n</details>\n\n");
     out
+}
+
+fn asset_digest(r: &Request, data: &[u8], style: &style::Style) -> Result<String> {
+    let mut identity = serde_json::to_vec(r)?;
+    identity.extend_from_slice(data);
+    identity.extend_from_slice(&serde_json::to_vec(style)?);
+    identity
+        .extend_from_slice(b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;svg;layout-v6");
+    Ok(digest(&identity))
 }
 
 /// Transform a host input stream into a book after all assets have been installed.
@@ -152,6 +164,22 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
         }
         allowed.push(p);
     }
+    // Each replacement range belongs to exactly one rendered chapter.
+    let mut paths = HashMap::new();
+    for item in book.iter() {
+        if let BookItem::Chapter(chapter) = item
+            && let Some(path) = &chapter.path
+            && let Some(previous) = paths.insert(path, &chapter.name)
+        {
+            bail!(
+                "duplicate rendered chapter path {} for chapters {} and {}",
+                path.display(),
+                previous,
+                chapter.name
+            );
+        }
+    }
+    let style = style::Style::default();
     let mut replacements = Vec::new();
     let mut outputs: Vec<Asset> = Vec::new();
     for item in book.iter() {
@@ -178,12 +206,9 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
                     assets::read_source(&root, &src.join(chapter_dir), &r.source, &allowed)
                         .with_context(|| format!("source {}", r.source))?;
                 let f = Figure::read(&r, &logical, &bytes)?;
-                let svg = f.svg()?;
+                let svg = f.svg(&style)?;
                 let data = serde_json::to_vec_pretty(&f)?;
-                let mut identity = serde_json::to_vec(&r)?;
-                identity.extend_from_slice(&data);
-                identity.extend_from_slice(b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;svg;960x560;Arial,Helvetica,sans-serif;layout-v6");
-                let stem = format!("scatter-{}", digest(&identity));
+                let stem = format!("scatter-{}", asset_digest(&r, &data, &style)?);
                 let rel_dir = chapter_dir.join(&config.assets);
                 let asset = Asset {
                     dir: src.join(&rel_dir),
@@ -257,5 +282,36 @@ mod tests {
             link_from(Path::new("a/b.md"), Path::new("plots/a.svg")).unwrap(),
             "../plots/a.svg"
         );
+    }
+}
+
+#[cfg(test)]
+mod style_tests {
+    use super::*;
+
+    #[test]
+    fn resolved_style_controls_drawing_and_identity_without_changing_data() {
+        let request = Request::parse(
+            "source='data.json'\nrecords='series'\ntype='scatter'\nx='partial'\ny='deviation_cents'\n",
+        ).unwrap();
+        let bytes = include_bytes!("../examples/raw-scatter/src/study/data/c2.json");
+        let figure = Figure::read(&request, "src/data.json", bytes).unwrap();
+        let data = serde_json::to_vec(&figure).unwrap();
+        let default = style::Style::default();
+        let svg = figure.svg(&default).unwrap();
+        let identity = asset_digest(&request, &data, &default).unwrap();
+        let mut palette = default.clone();
+        palette.point = [160, 20, 30];
+        let mut typography = default.clone();
+        typography.font = "Helvetica, sans-serif";
+        let mut layout = default.clone();
+        layout.width += 40;
+        let mut weight = default.clone();
+        weight.zero_width += 1;
+        for style in [palette, typography, layout, weight] {
+            assert_ne!(figure.svg(&style).unwrap(), svg);
+            assert_ne!(asset_digest(&request, &data, &style).unwrap(), identity);
+            assert_eq!(serde_json::to_vec(&figure).unwrap(), data);
+        }
     }
 }

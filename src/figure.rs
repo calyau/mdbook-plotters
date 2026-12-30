@@ -1,4 +1,4 @@
-use crate::request::Request;
+use crate::{request::Request, style::Style};
 use anyhow::{Context, Result, bail};
 use mathscribe::{InputSource, OrderedData};
 use plotters::prelude::*;
@@ -73,7 +73,8 @@ impl Figure {
         })
     }
 
-    pub fn svg(&self) -> Result<String> {
+    pub fn svg(&self, style: &Style) -> Result<String> {
+        let color = |rgb: [u8; 3]| RGBColor(rgb[0], rgb[1], rgb[2]);
         let [xl, xh, yl, yh] = self.bounds;
         let offset =
             if xl.abs().max(xh.abs()) > 1_000_000.0 && xh - xl < xl.abs().max(xh.abs()) * 0.0001 {
@@ -118,13 +119,14 @@ impl Figure {
         };
         let mut svg = String::new();
         {
-            let root = SVGBackend::with_string(&mut svg, (960, 560)).into_drawing_area();
-            root.fill(&WHITE).context("fill SVG")?;
+            let root =
+                SVGBackend::with_string(&mut svg, (style.width, style.height)).into_drawing_area();
+            root.fill(&color(style.background)).context("fill SVG")?;
             let mut chart = ChartBuilder::on(&root)
-                .margin(28)
-                .margin_right(38)
-                .x_label_area_size(60)
-                .y_label_area_size(95)
+                .margin(style.margin)
+                .margin_right(style.right_margin)
+                .x_label_area_size(style.x_label_area)
+                .y_label_area_size(style.y_label_area)
                 .build_cartesian_2d(
                     (xl - offset)..(xh - offset),
                     ((yl - y_offset) / y_scale)..((yh - y_offset) / y_scale),
@@ -135,18 +137,20 @@ impl Figure {
                 .x_desc(x_label.as_str())
                 .y_desc(y_label.as_str())
                 .axis_desc_style(
-                    ("Arial, Helvetica, sans-serif", 22)
+                    (style.font, style.axis_font_size)
                         .into_font()
-                        .color(&BLACK),
+                        .color(&color(style.ink)),
                 )
                 .label_style(
-                    ("Arial, Helvetica, sans-serif", 19)
+                    (style.font, style.tick_font_size)
                         .into_font()
-                        .color(&BLACK),
+                        .color(&color(style.ink)),
                 )
-                .axis_style(BLACK)
-                .max_light_lines(0)
-                .bold_line_style(RGBColor(218, 218, 218))
+                .axis_style(ShapeStyle::from(&color(style.ink)).stroke_width(style.axis_width))
+                .max_light_lines(style.light_lines)
+                .bold_line_style(
+                    ShapeStyle::from(&color(style.grid)).stroke_width(style.grid_width),
+                )
                 .x_label_formatter(&|v| {
                     if v.fract().abs() < 1e-9 {
                         format!("{v:.0}")
@@ -172,8 +176,8 @@ impl Figure {
                         }
                     }
                 })
-                .x_labels(10)
-                .y_labels(8)
+                .x_labels(style.x_labels)
+                .y_labels(style.y_labels)
                 .draw()
                 .context("draw axes")?;
             if yl < 0.0 && yh > 0.0 {
@@ -183,7 +187,7 @@ impl Figure {
                             ((xl - offset), -y_offset / y_scale),
                             ((xh - offset), -y_offset / y_scale),
                         ],
-                        RGBColor(95, 95, 95).stroke_width(2),
+                        color(style.zero).stroke_width(style.zero_width),
                     )))
                     .context("draw zero reference")?;
             }
@@ -191,8 +195,8 @@ impl Figure {
                 .draw_series(self.points.iter().map(|&(x, y)| {
                     Circle::new(
                         (x as f64 - offset, (y - y_offset) / y_scale),
-                        6,
-                        ShapeStyle::from(&RGBColor(0, 90, 105)).filled(),
+                        style.point_radius,
+                        ShapeStyle::from(&color(style.point)).filled(),
                     )
                 }))
                 .context("draw scatter marks")?;

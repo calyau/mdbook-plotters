@@ -14,3 +14,15 @@ symlinks before writing, but assumes other processes do not replace
 directories during the check and installation. Use an isolated staging
 tree when other processes may modify the source. Earlier generated
 versions are retained. The plugin never cleans unrelated files.
+
+Each generated stem has a .svg, .json and .owner file. mdBook copies
+these files from the source tree into the HTML output. The owner marker
+contains the expected content digests. Old stems remain in the source
+and may be copied to the output even when no page links to them.
+
+Named temporary files commonly have mode 0600 on macOS. Check modes on
+the actual published copy and choose permissions appropriate for the
+server account. The plugin does not chmod author files. The source and
+projection may expose different information. Private original inputs in
+configured data-dirs outside src are not copied by mdBook, while their
+plotted values and logical source names appear in the JSON projection.

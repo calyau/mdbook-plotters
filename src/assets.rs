@@ -2,7 +2,7 @@ use crate::figure::digest;
 use anyhow::{Context, Result, bail};
 use std::{
     fs,
-    io::Write,
+    io::{Read, Write},
     path::{Component, Path, PathBuf},
 };
 
@@ -106,7 +106,7 @@ impl Asset {
         let marker_exists = match fs::symlink_metadata(&marker) {
             Ok(m) if m.file_type().is_symlink() || !m.is_file() => bail!("unsafe ownership marker"),
             Ok(_) => {
-                if fs::read(&marker)? != self.marker() {
+                if !matches_bytes(&marker, &self.marker())? {
                     bail!("conflicting ownership marker");
                 }
                 true
@@ -119,7 +119,7 @@ impl Asset {
                 Ok(m) if m.file_type().is_symlink() || !m.is_file() => {
                     bail!("unsafe asset destination")
                 }
-                Ok(_) if !marker_exists || fs::read(path)? != bytes => {
+                Ok(_) if !marker_exists || !matches_bytes(&path, bytes)? => {
                     bail!("unowned or conflicting asset")
                 }
                 Ok(_) => (),
@@ -138,7 +138,7 @@ impl Asset {
         self.validate(root)?;
         let marker = self.dir.join(format!("{}.owner", self.stem));
         if marker.exists() {
-            return Ok(());
+            return self.validate(root);
         }
         // Reserve ownership first. A failed install leaves an incomplete reservation,
         // which subsequent runs reject for inspection.
@@ -147,8 +147,21 @@ impl Asset {
         for (path, bytes) in self.files() {
             install_new(&path, bytes)?;
         }
-        Ok(())
+        self.validate(root)
     }
+}
+
+// Check the size before opening and bound the read if the file changes.
+fn matches_bytes(path: &Path, expected: &[u8]) -> Result<bool> {
+    let meta = fs::symlink_metadata(path)?;
+    if !meta.is_file() || meta.file_type().is_symlink() || meta.len() != expected.len() as u64 {
+        return Ok(false);
+    }
+    let mut actual = Vec::new();
+    fs::File::open(path)?
+        .take(expected.len() as u64 + 1)
+        .read_to_end(&mut actual)?;
+    Ok(actual == expected)
 }
 
 fn install_new(path: &Path, bytes: &[u8]) -> Result<()> {

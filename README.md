@@ -78,12 +78,24 @@ them relative to the chapter. The generated projection contains the plotted
 values and logical source name, so those remain public. Absolute paths,
 remote URLs and escaping symlinks are rejected.
 
-The asset directory is reserved for generated files. Builds reuse matching
-owned files and leave earlier immutable versions in place. A failed build
-can leave an incomplete reservation after an I/O error. Inspect the
-`.owner`, SVG and JSON together before manually removing an incomplete
-reservation. Never remove unrelated files. Use a staged copy for a
-read-only author tree. Avoid concurrent writers to the same source tree.
+The asset directory is reserved for generated files. Each figure creates
+an SVG, a JSON projection and an .owner marker. mdBook copies all three
+to the output book. The page links to the full-size SVG and JSON and
+includes a complete values table. Builds reuse matching owned files and
+retain older immutable versions. A failed build can leave an incomplete
+reservation. Inspect the marker, SVG and JSON together before manually
+removing an incomplete reservation. Preserve unrelated files.
+
+Installation is atomic per file. Concurrent builds may fail on an
+incomplete reservation. Retry after the other build finishes. Use an
+isolated staging tree if other processes could replace directories during
+a build. Use a staged copy for a read-only author tree.
+
+Temporary files normally have mode 0600 on macOS, and mdBook may preserve
+that mode in its copied output. A static server running as another user
+may need an operator-chosen permissions adjustment on the staged or
+published copy. The plugin does not broaden permissions in the author tree.
+See [the lifecycle notes](docs/asset-lifecycle.md).
 
 ## Fonts and limits
 
