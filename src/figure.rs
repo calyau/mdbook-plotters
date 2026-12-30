@@ -28,6 +28,10 @@ impl Ranged for XRange {
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
+fn reference_dash(index: usize) -> f64 {
+    0.5 - index as f64 / 160.0
+}
+
 pub(crate) fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
@@ -40,6 +44,7 @@ pub(crate) struct Figure {
     pub sha256: String,
     pub panels: Vec<Panel>,
     pub run_identity: Option<String>,
+    pub layout: Vec<crate::layout::PanelLayout>,
 }
 
 #[derive(Serialize)]
@@ -92,7 +97,32 @@ pub(crate) fn padded(lo: f64, hi: f64) -> Result<(f64, f64)> {
 }
 
 impl Panel {
+    #[cfg(test)]
     pub fn svg(&self, style: &Style) -> Result<String> {
+        let layout = crate::layout::measure(std::slice::from_ref(self), style)?;
+        self.svg_layout(style, &layout[0])
+    }
+    pub fn measured_y_ticks(&self, style: &Style) -> Result<Vec<(f64, String)>> {
+        if !self.y_ticks.is_empty() {
+            return Ok(self.y_ticks.clone());
+        }
+        let [_, _, lo, hi] = self.bounds;
+        let span = hi - lo;
+        let scale = if !(0.0001..=10_000.).contains(&span) {
+            span
+        } else {
+            1.
+        };
+        let ticks = RangedCoordf64::from((lo / scale)..(hi / scale)).key_points(style.y_labels);
+        Ok(ticks
+            .into_iter()
+            .map(|v| {
+                let n = v * scale;
+                (n, format!("{n:.4e}"))
+            })
+            .collect())
+    }
+    pub fn svg_layout(&self, style: &Style, layout: &crate::layout::PanelLayout) -> Result<String> {
         let color = |rgb: [u8; 3]| RGBColor(rgb[0], rgb[1], rgb[2]);
         let [xl, xh, yl, yh] = self.bounds;
         let offset =
@@ -150,7 +180,7 @@ impl Panel {
                 .margin(style.margin)
                 .margin_right(style.right_margin)
                 .x_label_area_size(style.x_label_area)
-                .y_label_area_size(style.y_label_area)
+                .y_label_area_size(layout.y_label_area)
                 .build_cartesian_2d(
                     XRange {
                         inner: RangedCoordf64::from(x_range),
@@ -161,13 +191,10 @@ impl Panel {
                         let ticks = if self.y_ticks.is_empty() {
                             RangedCoordf64::from(range.clone()).key_points(style.y_labels)
                         } else {
-                            let mut values: Vec<_> = self.y_ticks.iter().map(|(y, _)| *y).collect();
-                            values.sort_by(f64::total_cmp);
-                            let stride = values.len().div_ceil(style.y_labels.max(1)).max(1);
-                            values
-                                .into_iter()
-                                .step_by(stride)
-                                .map(|y| (y - y_offset) / y_scale)
+                            layout
+                                .y_ticks
+                                .iter()
+                                .map(|(y, _)| (y - y_offset) / y_scale)
                                 .collect()
                         };
                         XRange {
@@ -182,12 +209,12 @@ impl Panel {
                 .x_desc(x_label.as_str())
                 .y_desc(y_label.as_str())
                 .axis_desc_style(
-                    (style.font, style.axis_font_size)
+                    (style.font.as_str(), style.axis_font_size)
                         .into_font()
                         .color(&color(style.ink)),
                 )
                 .label_style(
-                    (style.font, style.tick_font_size)
+                    (style.font.as_str(), style.tick_font_size)
                         .into_font()
                         .color(&color(style.ink)),
                 )
@@ -247,15 +274,16 @@ impl Panel {
                     )))
                     .context("draw zero reference")?;
             }
-            for reference in &self.references {
+            for (index, reference) in self.references.iter().enumerate() {
                 let y = (reference.value - y_offset) / y_scale;
-                let width = (xh - xl) / 32.0;
+                let period = (xh - xl) / 16.0;
+                let width = period * reference_dash(index);
                 chart
                     .draw_series((0..16).map(|i| {
-                        let start = xl + (i as f64) * 2.0 * width;
+                        let start = xl + (i as f64) * period;
                         PathElement::new(
                             vec![(start - offset, y), (start + width - offset, y)],
-                            color(style.ink).stroke_width(style.axis_width),
+                            color(style.reference).stroke_width(style.axis_width),
                         )
                     }))
                     .context("draw dashed reference")?;
@@ -311,6 +339,73 @@ impl Panel {
                 }
             }
             root.present().context("finish SVG")?;
+        }
+        let mut overlay = String::new();
+        let ink = format!(
+            "#{:02x}{:02x}{:02x}",
+            style.ink[0], style.ink[1], style.ink[2]
+        );
+        let background = format!(
+            "#{:02x}{:02x}{:02x}",
+            style.background[0], style.background[1], style.background[2]
+        );
+        let mut note_y = style.height;
+        let reference_colour = format!(
+            "#{:02x}{:02x}{:02x}",
+            style.reference[0], style.reference[1], style.reference[2]
+        );
+        if layout.height > style.height {
+            overlay.push_str(&format!(
+                r#"<rect x="0" y="{}" width="{}" height="{}" fill="{background}"/>"#,
+                style.height,
+                style.width,
+                layout.height - style.height
+            ));
+        }
+        for (index, reference) in self.references.iter().enumerate() {
+            note_y += 26;
+            overlay.push_str(&format!("<g><path d=\"M{} {}h28\" stroke=\"{reference_colour}\" stroke-dasharray=\"{} {}\" fill=\"none\"/><text x=\"{}\" y=\"{}\" font-size=\"{}\" fill=\"{ink}\">{}</text></g>",
+                style.margin,note_y-6, 28. * reference_dash(index), 28. * (1. - reference_dash(index)), style.margin+36,note_y,crate::layout::CALLOUT_SIZE,crate::escape(&format!("R{} · {}", index + 1, reference.label))));
+        }
+        for callout in &layout.callouts {
+            let label = &self.annotations[callout.annotation].label;
+            if let (Some(r), Some((a, b))) = (callout.rect, callout.leader) {
+                overlay.push_str(&format!("<g class=\"callout\"><path d=\"M{} {}L{} {}\" stroke=\"{ink}\" fill=\"none\"/><rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"3\" fill=\"{background}\" stroke=\"{ink}\"/><text x=\"{}\" y=\"{}\" font-size=\"{}\" fill=\"{ink}\">{}</text></g>",
+                    a.0,a.1,b.0,b.1,r.x,r.y,r.w,r.h,r.x+7.,r.y+20.,crate::layout::CALLOUT_SIZE,crate::escape(label)));
+            } else if let Some(note) = &callout.note {
+                overlay.push_str(&format!(
+                    "<text x=\"{}\" y=\"{}\" font-size=\"{}\" fill=\"{ink}\">{}</text>",
+                    (callout.anchor.0 + style.point_radius as f64 + 3.)
+                        .min(f64::from(style.width - style.margin) - 20.),
+                    (callout.anchor.1 - 8.).max(f64::from(style.margin)),
+                    12,
+                    callout.key
+                ));
+                note_y += 26;
+                overlay.push_str(&format!(
+                    "<text x=\"{}\" y=\"{note_y}\" font-size=\"{}\" fill=\"{ink}\">{}</text>",
+                    style.margin,
+                    crate::layout::CALLOUT_SIZE,
+                    crate::escape(note)
+                ));
+            }
+        }
+        if !overlay.is_empty() {
+            let end = svg.rfind("</svg>").context("missing SVG end")?;
+            svg.insert_str(end, &overlay);
+            if layout.height != style.height {
+                svg = svg
+                    .replacen(
+                        &format!("height=\"{}\"", style.height),
+                        &format!("height=\"{}\"", layout.height),
+                        1,
+                    )
+                    .replacen(
+                        &format!("viewBox=\"0 0 {} {}\"", style.width, style.height),
+                        &format!("viewBox=\"0 0 {} {}\"", style.width, layout.height),
+                        1,
+                    );
+            }
         }
         Ok(svg)
     }

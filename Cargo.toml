@@ -13,6 +13,10 @@ anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 mdbook-preprocessor = "=0.5.4"
 mathscribe = "=0.1.0"
+fontdb = { version = "=0.23.0", default-features = false }
+rustybuzz = "=0.20.1"
+ttf-parser = "=0.25.1"
+roxmltree = "=0.21.1"
 plotters = { version = "=0.3.7", default-features = false, features = ["svg_backend", "line_series"] }
 pulldown-cmark = "=0.13.0"
 serde = { version = "1", features = ["derive"] }
@@ -20,3 +24,6 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 sha2 = "0.10"
 tempfile = "3"
 toml = "0.8"
+
+[dev-dependencies]
+resvg = "=0.46.0"

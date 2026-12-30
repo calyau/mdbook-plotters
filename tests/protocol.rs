@@ -1,3 +1,4 @@
+mod common;
 use mdbook_preprocessor::{
     PreprocessorContext,
     book::{Book, Chapter},
@@ -96,11 +97,10 @@ fn full_projection_matches_svg_and_source() {
     assert_eq!(projected, expected);
     assert_eq!(projected.len(), 33);
     let svg = fs::read_to_string(only_file(&dir, "svg")).unwrap();
-    let lines: Vec<_> = svg.lines().collect();
-    let y_ticks: Vec<_> = lines
-        .windows(2)
-        .filter(|l| l[0].starts_with("<text x=\"113\"") && l[0].contains("text-anchor=\"end\""))
-        .map(|l| l[1])
+    let y_ticks: Vec<_> = common::texts(&svg)
+        .into_iter()
+        .filter(|(_, _, _, a)| a == "end")
+        .map(|(s, _, _, _)| s)
         .collect();
     assert!(y_ticks.len() >= 2);
     assert_eq!(
@@ -119,10 +119,10 @@ fn full_projection_matches_svg_and_source() {
         b[2].as_f64().unwrap(),
         b[3].as_f64().unwrap(),
     );
-    // Fixed layout: chart area x=123..921 and y=28..471.
+    let (left, top, w, h) = common::plot(&data, 0);
     for ((x, y), circle) in expected.iter().zip(circles) {
-        let px = 123.0 + (*x as f64 - xl) / (xh - xl) * 798.0;
-        let py = 471.0 - (y - yl) / (yh - yl) * 443.0;
+        let px = left + (*x as f64 - xl) / (xh - xl) * w;
+        let py = top + h - (y - yl) / (yh - yl) * h;
         assert!(
             (attr(circle, "cx") - px).abs() < 1.0,
             "{circle} expected {px}"

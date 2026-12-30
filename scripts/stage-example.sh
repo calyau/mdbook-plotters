@@ -27,7 +27,7 @@ output=$(cd "$output" && pwd)
 cp -R "$repo/examples/$example/." "$output/"
 # The example may be read-only. Grant owner write access only to the
 # newly staged directories where configuration and generated files go.
-chmod u+w "$output" "$output/src" "$output/src/study"
+find "$output" -type d -exec chmod u+w {} +
 sed 's/allow-source-writes = false/allow-source-writes = true/' "$output/book.toml" > "$output/book.toml.tmp"
 mv "$output/book.toml.tmp" "$output/book.toml"
 echo "Staged book: $output"

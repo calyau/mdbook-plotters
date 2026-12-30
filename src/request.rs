@@ -11,6 +11,7 @@ pub(crate) struct Request {
     pub source: Option<String>,
     pub inline: Option<String>,
     pub calculation: Option<String>,
+    pub theme: Option<String>,
     pub precision: Option<u8>,
     pub variant: Option<String>,
     #[serde(rename = "reference")]

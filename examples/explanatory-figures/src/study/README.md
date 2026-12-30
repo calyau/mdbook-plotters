@@ -9,6 +9,7 @@ lower partial. The key series includes the final partial.
 
 ```plotters
 calculation = "calculations/harmonics.toml"
+theme = "oth"
 precision = 2
 layout = "vertical"
 caption = "Adjacent intervals and nearest piano keys for C2."
@@ -59,6 +60,7 @@ mark lies outside the view. Interval 24 still uses frequency 25.
 ```plotters
 calculation = "calculations/harmonics.toml"
 variant = "narrow"
+theme = "quiet"
 precision = 2
 layout = "vertical"
 caption = "A closer view of partials 20–24 with a 90-cent cutoff."
@@ -242,4 +244,23 @@ x = { field = "x", label = "Horizontal position" }
 y = { field = "y", label = "Vertical position" }
 caption = "A path across adjacent triangles."
 alt = "A connected path with a vertical middle edge."
+```
+
+## Reading the figures
+
+The interval belongs to the lower partial. The key panel uses the supplied
+nearest-key names. A repeated key and a crossing of the cutoff answer
+different questions. The downloadable data retains full precision.
+
+## Start with supplied observations
+
+These five lines plot the supplied deviations directly. The default
+book theme also applies in the nested chapter.
+
+```plotters
+source = "data/c2.json"
+records = "series"
+type = "scatter"
+x = "partial"
+y = "deviation_cents"
 ```

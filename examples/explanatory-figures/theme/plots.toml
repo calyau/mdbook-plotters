@@ -1,0 +1,19 @@
+[themes.oth]
+font = "Latin Modern Math"
+font-file = "theme/fonts/LatinModernMath-Regular.otf"
+width = 1050
+panel-height = 560
+png-scale = 2
+background = "#ffffff"
+ink = "#1d2a3d"
+series = ["#00696f", "#71389c"]
+reference = "#a7480e"
+
+[themes.quiet]
+font = "Latin Modern Math"
+width = 1050
+panel-height = 560
+background = "#ffffff"
+ink = "#283849"
+series = ["#73517e", "#00696f"]
+reference = "#a7480e"

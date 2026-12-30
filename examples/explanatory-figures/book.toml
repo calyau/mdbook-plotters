@@ -8,6 +8,7 @@ after = ["index"]
 before = ["links"]
 renderers = ["html"]
 assets = "plotters-assets"
+default-theme = "oth"
 allow-source-writes = false
 
 [preprocessor.plotters.variants.near]

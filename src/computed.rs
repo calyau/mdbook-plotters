@@ -220,9 +220,17 @@ pub(crate) fn project(r: &Request, context: &ProjectContext<'_>) -> Result<Figur
                             .map(|m| m.mathml().to_owned())
                     })
                     .transpose()?;
-                let equation = p
-                    .equation
-                    .map(|e| format!("Definition of {}", e.expression));
+                let equation = p.equation.map(|e| {
+                    let column = run.column(&e.expression);
+                    let description = column
+                        .map(|c| c.description())
+                        .filter(|s| !s.is_empty())
+                        .unwrap_or(&e.expression);
+                    let unit = column
+                        .and_then(|c| c.unit())
+                        .map_or(String::new(), |u| format!(" ({u})"));
+                    format!("{description}{unit}")
+                });
                 let x_label = match &r.x {
                     Some(x) if !x.label().is_empty() => x.label().to_owned(),
                     _ => "Coordinate".into(),
@@ -435,5 +443,6 @@ pub(crate) fn project(r: &Request, context: &ProjectContext<'_>) -> Result<Figur
         sha256,
         panels,
         run_identity,
+        layout: vec![],
     })
 }

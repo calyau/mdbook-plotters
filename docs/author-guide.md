@@ -198,3 +198,55 @@ calculation. A variant changes the effective parameters and recomputes
 selections, references and values. The example's 98.953-cent cutoff shows why
 a displayed 98.95 can remain above the cutoff at full precision. The population
 example uses the same mechanism and can produce no match.
+
+## Share a style across the book
+
+The example book selects its default in `book.toml` under
+`[preprocessor.plotters]`.
+
+```toml
+default-theme = "oth"
+```
+
+The default catalogue is `theme/plots.toml` relative to the book root.
+Copy the example catalogue and its `theme/fonts/` directory into your book.
+The font and its licence and SHA-256 are supplied together. Edit the
+`series` colour in `[themes.oth]` to change inherited figures. A figure can
+select `theme = "quiet"` in its fence to use the alternative. Explicit
+figure selection takes precedence over the book default. With neither
+selection the built-in style is used.
+
+To relocate the catalogue, set `theme-file = "styles/plots.toml"` in the
+same book configuration and move the file there. A `font-file` path still
+starts at the book root. Use a matching family name for the supplied font,
+and keep its licence and provenance with it. A named family other than
+the bundled one requires a local font file. The preprocessor rejects
+missing faces and unsupported glyphs before writing figures.
+
+The catalogue accepts `font`, `font-file`, `width`, `panel-height`,
+`png-scale`, `background`, `ink`, `series`, `reference`, `grid`,
+`axis-font-size`, `heading-font-size`, `tick-font-size`, `line-width`
+and `point-radius`. Colours use `#RRGGBB`. Width is 480–2400 pixels and
+panel height is 300–1200 pixels. Text sizes are 8–48, line width is 1–12,
+point radius is 1–16, and `png-scale` is 1–4. PNG scale is validated for
+future output. Long labels can require a larger panel or a shorter label.
+The reader retains the complete result when a callout moves below the plot.
+
+Only the selected style and font affect the figure identity. Changing a
+different style leaves the figure unchanged. Scientific values and
+calculation identity remain independent of presentation.
+
+## Try a raw figure
+
+With the supplied `data/c2.json` beside this chapter, start with these five
+lines inside a `plotters` fence.
+
+````markdown
+```plotters
+source = "data/c2.json"
+records = "series"
+type = "scatter"
+x = "partial"
+y = "deviation_cents"
+```
+````

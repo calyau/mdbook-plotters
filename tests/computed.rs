@@ -1,3 +1,4 @@
+mod common;
 use mdbook_preprocessor::{
     PreprocessorContext,
     book::{Book, Chapter},
@@ -157,7 +158,9 @@ fn c2_independent_domains_mathml_and_svg() {
             assert_eq!(xy(&b["points"][(n - 14) as usize]), (n as f64, midi as f64));
         }
     }
-    let full_request = SHARED.replace("[14,24]", "[1,33]");
+    let full_request = SHARED
+        .replace("[14,24]", "[1,33]")
+        .replace("tick-step = 1", "tick-step = 2");
     let (full, _, _) = success(root.path(), &full_request);
     for (i, pair) in rows.windows(2).enumerate() {
         let expected = 1200.0
@@ -188,7 +191,8 @@ fn c2_independent_domains_mathml_and_svg() {
     );
     let circles: Vec<_> = svg.lines().filter(|l| l.starts_with("<circle ")).collect();
     assert_eq!(circles.len(), 22);
-    for (panel, marks) in [a, b].into_iter().zip(circles.chunks(11)) {
+    for (i, (panel, marks)) in [a, b].into_iter().zip(circles.chunks(11)).enumerate() {
+        let (left, top, w, h) = common::plot(&data, i);
         let bounds: Vec<_> = panel["bounds"]
             .as_array()
             .unwrap()
@@ -197,8 +201,8 @@ fn c2_independent_domains_mathml_and_svg() {
             .collect();
         for (point, mark) in panel["points"].as_array().unwrap().iter().zip(marks) {
             let (x, y) = xy(point);
-            let px = 123.0 + (x - bounds[0]) / (bounds[1] - bounds[0]) * 798.0;
-            let py = 471.0 - (y - bounds[2]) / (bounds[3] - bounds[2]) * 443.0;
+            let px = left + (x - bounds[0]) / (bounds[1] - bounds[0]) * w;
+            let py = top + h - (y - bounds[2]) / (bounds[3] - bounds[2]) * h;
             assert!((attr(mark, "cx") - px).abs() < 1.0);
             assert!((attr(mark, "cy") - py).abs() < 1.0);
         }
@@ -226,7 +230,7 @@ fn c2_independent_domains_mathml_and_svg() {
             )
             .unwrap();
         let background_end = background + child[background..].find("/>").unwrap() + 2;
-        let heading = child.find("<text x=\"28\" y=\"21\"").unwrap();
+        let heading = child.find("<g data-text=").unwrap();
         let plot = child.find("<line ").unwrap();
         assert!(background_end <= heading && heading < plot);
         assert!(child[heading..plot].contains(if i == 0 {
@@ -234,16 +238,20 @@ fn c2_independent_domains_mathml_and_svg() {
         } else {
             "Keys"
         }));
-        let lines: Vec<_> = child.lines().collect();
-        let ticks: Vec<_> = lines
-            .windows(2)
-            .filter(|l| l[0].starts_with("<text ") && l[0].contains("y=\"482\""))
-            .map(|l| l[1].trim())
+        let child_svg = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" {child}</svg>");
+        let ticks: Vec<_> = common::texts(&child_svg)
+            .into_iter()
+            .filter(|(_, _, y, anchor)| *y == 482. && anchor == "middle")
+            .map(|(text, _, _, _)| text)
             .collect();
         let expected: Vec<_> = (14..=24).map(|n| n.to_string()).collect();
         assert_eq!(ticks, expected);
     }
-    assert!(svg.contains("Intervals &lt;&amp;&gt;"));
+    assert!(
+        common::texts(&svg)
+            .iter()
+            .any(|(s, _, _, _)| s == "Intervals <&>")
+    );
     assert!(svg.matches("<polyline").count() >= 2);
     assert_eq!(success(root.path(), SHARED).0, data);
     let extended = SHARED.replace("[14,24]", "[14,33]");

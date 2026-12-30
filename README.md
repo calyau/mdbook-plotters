@@ -99,19 +99,22 @@ may need an operator-chosen permissions adjustment on the staged or
 published copy. The plugin does not broaden permissions in the author tree.
 See [the lifecycle notes](docs/asset-lifecycle.md).
 
-## Fonts and limits
+## Styles, fonts and limits
 
-SVG text requests Arial, Helvetica and the platform sans-serif fallback.
-Install Arial or Helvetica using your operating system's licensed font
-installer, or provision Liberation Sans and configure the system's Arial
-substitution to use it. Verify the installed family with the system font
-manager and inspect the SVG in the target browser. Font selection can
-vary by browser. This profile provides fixed-width SVG figures, with up to 16 vertically
-aligned panels. Computed X ranges are inclusive integer coordinates.
-A positive integer `tick-step` controls tick spacing independently of the
-calculation. Explicit ranges permit at most 512 ticks. Plot types are
-`scatter`, `line` and `line-points`. Reference lines, selections, variants, precision and supplied numeric tick labels
-are supported. Named themes and EPUB output remain future work.
+Figures use a bundled Latin Modern Math face. Text is shaped and outlined
+in the SVG with the same face used for measurement. The font licence and
+provenance are in [src/fonts](src/fonts). Browser font installation is
+unnecessary. A book can select a named style and provision a contained local
+font file. See the [author guide](docs/author-guide.md) for the book-root
+configuration, overrides and examples.
+
+Figures support up to 16 vertically aligned panels. Computed X ranges are
+inclusive integer coordinates. A positive integer `tick-step` controls tick
+spacing independently of the calculation. Explicit ranges permit at most
+512 ticks. Plot types are `scatter`, `line` and `line-points`. Reference lines,
+selections, variants, precision and supplied numeric tick labels are supported.
+The validated `png-scale` setting is reserved for later output. EPUB output
+remains outside the current HTML profile.
 Fences introduced by a later mdBook include are outside this profile.
 To show a literal include in a code example, prefix the opening braces
 with a backslash to protect it from mdBook's links pass.

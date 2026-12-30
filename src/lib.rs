@@ -3,9 +3,11 @@ mod assets;
 mod computed;
 mod figure;
 mod labels;
+mod layout;
 mod markdown;
 mod request;
 mod style;
+mod typography;
 
 use anyhow::{Context, Result, bail};
 use assets::{Asset, safe_component};
@@ -32,6 +34,8 @@ struct Config {
     allow_source_writes: bool,
     #[serde(default)]
     data_dirs: Vec<String>,
+    default_theme: Option<String>,
+    theme_file: Option<String>,
     #[serde(default)]
     variants: HashMap<String, HashMap<String, serde_json::Number>>,
     #[serde(rename = "command")]
@@ -95,7 +99,7 @@ fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> Result<String> {
         .as_deref()
         .unwrap_or("Scientific plot; plotted coordinates follow.");
     let mut out = format!(
-        "\n\n<figure>\n<img src=\"{}\" alt=\"{}\">\n<figcaption>{}</figcaption>\n</figure>\n<p><a href=\"{}\">Open full-size plot (SVG)</a> · <a href=\"{}\">Download plotted data (JSON)</a></p>\n",
+        "\n\n<div class=\"plotters-figure\"><style>.plotters-figure figure{{margin:0 0 1rem}}.plotters-figure img{{width:100%;height:auto}}.plotters-figure math{{display:block;margin:1rem 0}}.plotters-figure details{{margin:.8rem 0}}.plotters-figure section{{margin:1.2rem 0}}@media(max-width:600px){{.plotters-figure{{margin-inline:-.65rem}}}}</style>\n<figure>\n<img src=\"{}\" alt=\"{}\">\n<figcaption>{}</figcaption>\n</figure>\n<p><a href=\"{}\">Open full-size plot (SVG)</a> · <a href=\"{}\">Download plotted data (JSON)</a></p>\n",
         escape(svg),
         escape(alt),
         escape(caption),
@@ -149,28 +153,31 @@ fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> Result<String> {
         out.push_str("</tbody></table>\n</details>\n");
         for reference in &p.references {
             out.push_str(&format!(
-                "<p>Dashed reference line {} at {}</p>",
-                escape(&reference.label),
-                reference.value
+                "<p>Dashed reference · {}</p>",
+                escape(&reference.label)
             ));
         }
         for a in &p.annotations {
-            let coordinates = a
-                .endpoints
-                .iter()
-                .map(|(x, y)| format!("({x}, {y})"))
-                .collect::<Vec<_>>()
-                .join(" to ");
-            out.push_str(&format!(
-                "<p>Selection {} · {} · {} · {}</p>",
-                escape(&a.selection),
-                escape(&a.label),
-                escape(&a.status),
-                coordinates
-            ));
+            let label = escape(a.label.trim());
+            match a.status.as_str() {
+                "clipped" => {
+                    let coordinates = a
+                        .endpoints
+                        .iter()
+                        .map(|(x, _)| x.to_string())
+                        .collect::<Vec<_>>()
+                        .join(" and ");
+                    out.push_str(&format!(
+                        "<p>{label}. Outside the plotted range. Coordinates {coordinates}.</p>"
+                    ));
+                }
+                "no-match" => out.push_str(&format!("<p>No matching result. {label}</p>")),
+                _ => out.push_str(&format!("<p>{label}</p>")),
+            }
         }
         out.push_str("</section>\n");
     }
+    out.push_str("</div>");
     out.push('\n');
     Ok(out)
 }
@@ -180,38 +187,30 @@ fn asset_digest(r: &Request, data: &[u8], style: &style::Style) -> Result<String
     identity.extend_from_slice(data);
     identity.extend_from_slice(&serde_json::to_vec(style)?);
     identity.extend_from_slice(
-        b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;svg;explained-v2",
+        b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;svg;measured-v3",
     );
     Ok(digest(&identity))
 }
 
-fn render(f: &Figure, style: &style::Style) -> Result<String> {
-    if f.panels.len() == 1 && f.panels[0].title == "Plot" {
-        return f.panels[0].svg(style);
-    }
-    let height = style
-        .height
-        .checked_mul(f.panels.len() as u32)
-        .context("figure height overflow")?;
-    if height > 9000 {
-        bail!("figure exceeds safe height");
-    }
+fn render(f: &Figure, style: &style::Style, layout: &[layout::PanelLayout]) -> Result<String> {
+    let height: u32 = layout.iter().map(|p| p.height).sum();
     let mut svg = format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{}\" height=\"{height}\" viewBox=\"0 0 {} {height}\">\n",
         style.width, style.width
     );
-    for (i, p) in f.panels.iter().enumerate() {
-        let child = p.svg(style)?;
-        let child = child.trim().replacen(
-            "<svg ",
-            &format!("<svg x=\"0\" y=\"{}\" ", i as u32 * style.height),
-            1,
-        );
+    let mut y = 0;
+    for (i, (p, geometry)) in f.panels.iter().zip(layout).enumerate() {
+        let mut panel_style = style.clone();
+        panel_style.point = style.series[i % style.series.len()];
+        let child = p.svg_layout(&panel_style, geometry)?;
+        let child = child
+            .trim()
+            .replacen("<svg ", &format!("<svg x=\"0\" y=\"{}\" ", y), 1);
         let heading = format!(
             "<text x=\"{}\" y=\"{}\" font-family=\"{}\" font-size=\"{}\" fill=\"rgb({},{},{})\">{}</text>",
             style.margin,
             style.margin.saturating_sub(7),
-            escape(style.font),
+            escape(&style.font),
             style.heading_font_size,
             style.ink[0],
             style.ink[1],
@@ -230,6 +229,7 @@ fn render(f: &Figure, style: &style::Style) -> Result<String> {
         svg.push_str(&heading);
         svg.push_str(&child[end..]);
         svg.push('\n');
+        y += geometry.height;
     }
     svg.push_str("</svg>");
     Ok(svg)
@@ -256,6 +256,8 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
             assets: default_assets(),
             allow_source_writes: false,
             data_dirs: vec![],
+            default_theme: None,
+            theme_file: None,
             variants: HashMap::new(),
             _command: None,
             _before: None,
@@ -292,6 +294,11 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
     if !src.starts_with(&root) {
         bail!("book source must be within book root");
     }
+    let mut themes = style::Themes::new(
+        &root,
+        config.theme_file.as_deref(),
+        config.default_theme.as_deref(),
+    )?;
     let mut allowed = vec![src.clone()];
     for d in &config.data_dirs {
         let p = root
@@ -318,7 +325,7 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
             );
         }
     }
-    let style = style::Style::default();
+
     let mut replacements = Vec::new();
     let mut outputs: Vec<Asset> = Vec::new();
     for item in book.iter() {
@@ -328,7 +335,7 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
         let fs = markdown::fences(&chapter.content)
             .with_context(|| format!("chapter {}", chapter.name))?;
         for fence in fs {
-            let prepare = || -> Result<(Asset, String)> {
+            let mut prepare = || -> Result<(Asset, String)> {
                 if !config.allow_source_writes {
                     bail!("generated assets require allow-source-writes = true");
                 }
@@ -350,7 +357,7 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
                         .unwrap_or("chapter"),
                     fence.line
                 );
-                let f = computed::project(
+                let mut f = computed::project(
                     &r,
                     &computed::ProjectContext {
                         root: &root,
@@ -372,7 +379,9 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
                         }
                     }
                 }
-                let svg = render(&f, &style)?;
+                let style = themes.resolve(r.theme.as_deref())?;
+                f.layout = layout::measure(&f.panels, &style)?;
+                let svg = style.face.outline_svg(&render(&f, &style, &f.layout)?)?;
                 let data = serde_json::to_vec_pretty(&f)?;
                 let stem = format!("scatter-{}", asset_digest(&r, &data, &style)?);
                 let rel_dir = chapter_dir.join(&config.assets);
@@ -483,7 +492,7 @@ mod style_tests {
         let mut palette = default.clone();
         palette.point = [160, 20, 30];
         let mut typography = default.clone();
-        typography.font = "Helvetica, sans-serif";
+        typography.font = "Another face".into();
         let mut layout = default.clone();
         layout.width += 40;
         let mut weight = default.clone();

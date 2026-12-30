@@ -1,3 +1,4 @@
+mod common;
 use mdbook_preprocessor::{
     PreprocessorContext,
     book::{Book, Chapter},
@@ -165,7 +166,7 @@ fn thresholds_replay_precision_and_global_pairs() {
                 .unwrap(),
             threshold
         );
-        assert!(html.contains("Definition of interval"));
+        assert!(html.contains("Interval to the next partial"));
         assert_eq!(data["panels"][0]["mathml"], base["panels"][0]["mathml"]);
     }
     for precision in [0, 2, 15] {
@@ -212,23 +213,22 @@ fn clipping_and_svg_geometry_follow_global_answers() {
         .iter()
         .map(|v| v.as_f64().unwrap())
         .collect();
+    let (left, top, w, h) = common::plot(&full, 0);
     let (x, y) = xy(&panel["annotations"][0]["endpoints"][0]);
     let mark = full_svg
         .lines()
         .find(|s| s.starts_with("<circle ") && s.contains("fill=\"none\""))
         .unwrap();
+    assert!((attr(mark, "cx") - (left + (x - bounds[0]) / (bounds[1] - bounds[0]) * w)).abs() < 1.);
     assert!(
-        (attr(mark, "cx") - (123. + (x - bounds[0]) / (bounds[1] - bounds[0]) * 798.)).abs() < 1.
-    );
-    assert!(
-        (attr(mark, "cy") - (471. - (y - bounds[2]) / (bounds[3] - bounds[2]) * 443.)).abs() < 1.
+        (attr(mark, "cy") - (top + h - (y - bounds[2]) / (bounds[3] - bounds[2]) * h)).abs() < 1.
     );
     let request = format!("{SHARED}\n[x]\nrange=[20,24]\ntick-step=1");
     let (zoom, svg, html) = success(root.path(), &request);
     assert_eq!(zoom["panels"][0]["annotations"][0]["status"], "clipped");
     assert_eq!(zoom["panels"][1]["annotations"][0]["status"], "visible");
     assert_eq!(first(&zoom, 0), 17.);
-    assert!(html.contains("clipped"));
+    assert!(html.contains("Outside the plotted range"));
     assert_eq!(
         zoom["panels"][0]["points"][4],
         full["panels"][0]["points"][23]
@@ -245,13 +245,14 @@ fn clipping_and_svg_geometry_follow_global_answers() {
         .iter()
         .map(|v| v.as_f64().unwrap())
         .collect();
+    let (left, top, w, h) = common::plot(&zoom, 1);
     for (mark, point) in marks
         .iter()
         .zip(p["annotations"][0]["endpoints"].as_array().unwrap())
     {
         let (x, y) = xy(point);
-        let px = 123. + (x - b[0]) / (b[1] - b[0]) * 798.;
-        let py = 471. - (y - b[2]) / (b[3] - b[2]) * 443.;
+        let px = left + (x - b[0]) / (b[1] - b[0]) * w;
+        let py = top + h - (y - b[2]) / (b[3] - b[2]) * h;
         assert!((attr(mark, "cx") - px).abs() < 1.);
         assert!((attr(mark, "cy") - py).abs() < 1.);
     }
@@ -262,12 +263,13 @@ fn clipping_and_svg_geometry_follow_global_answers() {
         .iter()
         .map(|v| v.as_f64().unwrap())
         .collect();
-    let py = 471. - (100. - b[2]) / (b[3] - b[2]) * 443.;
+    let (_, top, _, h) = common::plot(&zoom, 0);
+    let py = top + h - (100. - b[2]) / (b[3] - b[2]) * h;
     let reference = svg
         .lines()
         .filter(|s| {
             s.starts_with("<polyline ")
-                && s.contains("stroke=\"#000000\"")
+                && s.contains("stroke=\"#A7480E\"")
                 && s.contains("stroke-width=\"1\"")
                 && s.contains("points=")
         })
@@ -286,7 +288,7 @@ fn clipping_and_svg_geometry_follow_global_answers() {
     let a = &cut["panels"][1]["annotations"][0];
     assert_eq!(a["status"], "clipped");
     assert_eq!(a["endpoints"][1][0], 23.);
-    assert!(html.contains("clipped"));
+    assert!(html.contains("Outside the plotted range"));
     assert!(!svg.contains("stroke-width=\"24\""));
     let (outside, svg, _) = success(root.path(), &format!("{SHARED}\n[x]\nrange=[14,20]"));
     assert_eq!(outside["panels"][1]["annotations"][0]["status"], "clipped");
@@ -319,13 +321,14 @@ fn clipping_and_svg_geometry_follow_global_answers() {
             (x.parse::<f64>().unwrap(), y.parse::<f64>().unwrap())
         })
         .collect();
+    let (left, top, w, h) = common::plot(&full, 1);
     for ((px, py), endpoint) in points
         .iter()
         .zip(panel["annotations"][0]["endpoints"].as_array().unwrap())
     {
         let (x, y) = xy(endpoint);
-        assert!((px - (123. + (x - b[0]) / (b[1] - b[0]) * 798.)).abs() < 1.);
-        assert!((py - (471. - (y - b[2]) / (b[3] - b[2]) * 443.)).abs() < 1.);
+        assert!((px - (left + (x - b[0]) / (b[1] - b[0]) * w)).abs() < 1.);
+        assert!((py - (top + h - (y - b[2]) / (b[3] - b[2]) * h)).abs() < 1.);
     }
     assert_eq!(points.len(), 2);
 }
@@ -410,7 +413,7 @@ label="Sample {first}"
     assert!((xy(&d["panels"][0]["points"][1]).1 - 2. / 3.).abs() < 1e-12);
     let (d, _, html) = success(root.path(), &format!("variant=\"fast\"\n{pop}"));
     assert_eq!(d["panels"][0]["annotations"][0]["status"], "no-match");
-    assert!(html.contains("no-match"));
+    assert!(html.contains("No matching result"));
 }
 
 #[test]
@@ -481,11 +484,13 @@ fn labelled_ticks_are_at_numeric_positions_and_templates_validate_no_match() {
     for tick in ticks {
         let y = tick[0].as_f64().unwrap();
         let label = tick[1].as_str().unwrap();
-        let lines: Vec<_> = second.lines().collect();
-        if let Some(i) = lines.iter().position(|s| *s == label) {
-            let line = lines[i - 1];
-            let expected = 471. - (y - bounds[2]) / (bounds[3] - bounds[2]) * 443.;
-            assert!((attr(line, "y") - expected).abs() < 2., "{label} {line}");
+        let texts = common::texts(&format!(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" {second}</svg>"
+        ));
+        if let Some((_, _, pixel, _)) = texts.iter().find(|(s, _, _, a)| s == label && a == "end") {
+            let (_, top, _, h) = common::plot(&data, 1);
+            let expected = top + h - (y - bounds[2]) / (bounds[3] - bounds[2]) * h;
+            assert!((pixel - expected).abs() < 2.);
             checked += 1;
         }
     }
@@ -645,4 +650,213 @@ fn variants_are_independent_in_one_host_invocation() {
         identities.push(*name);
     }
     assert_eq!(identities[0], identities[3]);
+}
+
+fn glyph_bounds(group: &str) -> resvg::usvg::Rect {
+    let svg = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="560">{group}</svg>"#
+    );
+    let tree = resvg::usvg::Tree::from_str(&svg, &resvg::usvg::Options::default()).unwrap();
+    tree.root().abs_bounding_box()
+}
+
+#[test]
+fn actual_outlines_clear_axes_and_rasterize() {
+    let root = setup();
+    let (data, svg, _) = success(root.path(), SHARED);
+    let doc = roxmltree::Document::parse(&svg).unwrap();
+    let panel = doc
+        .root_element()
+        .children()
+        .find(|n| n.has_tag_name("svg"))
+        .unwrap();
+    let plot = common::plot(&data, 0);
+    let bottom = plot.1 + plot.3;
+    let mut xs = 0;
+    let mut ys = 0;
+    for n in panel
+        .descendants()
+        .filter(|n| n.attribute("data-text").is_some())
+    {
+        let x: f64 = n.attribute("data-x").unwrap().parse().unwrap();
+        let y: f64 = n.attribute("data-y").unwrap().parse().unwrap();
+        let anchor = n.attribute("data-anchor").unwrap();
+        let group = &svg[n.range()];
+        let b = glyph_bounds(group);
+        if anchor == "middle" && (y - bottom).abs() < 20. {
+            assert!(
+                f64::from(b.top()) >= bottom + 7.,
+                "{} {:?}",
+                n.attribute("data-text").unwrap(),
+                b
+            );
+            xs += 1;
+        }
+        if anchor == "end" && (x - plot.0).abs() < 12. {
+            let center = f64::from((b.top() + b.bottom()) / 2.);
+            assert!(
+                (center - y).abs() <= 1.1,
+                "{} {center} {y}",
+                n.attribute("data-text").unwrap()
+            );
+            assert!(f64::from(b.right()) < plot.0);
+            ys += 1;
+        }
+    }
+    assert!(xs >= 4 && ys >= 3, "xs={xs} ys={ys} plot={plot:?}");
+    let tree = resvg::usvg::Tree::from_str(&svg, &resvg::usvg::Options::default()).unwrap();
+    let size = tree.size().to_int_size();
+    let mut pixels = resvg::tiny_skia::Pixmap::new(size.width(), size.height()).unwrap();
+    resvg::render(
+        &tree,
+        resvg::tiny_skia::Transform::identity(),
+        &mut pixels.as_mut(),
+    );
+    assert!(
+        pixels
+            .data()
+            .chunks_exact(4)
+            .filter(|p| p[3] > 0 && p[0] < 120 && p[1] < 160)
+            .count()
+            > 1000
+    );
+    let png = pixels.encode_png().unwrap();
+    assert!(png.starts_with(b"\x89PNG"));
+    if let Ok(path) = std::env::var("PLOTTERS_PREVIEW_PNG") {
+        fs::write(path, png).unwrap();
+    }
+}
+
+#[test]
+fn final_fallback_descenders_stay_inside_viewbox() {
+    let root = setup();
+    let request = r#"calculation = "calculations/population.toml"
+type = "line-points"
+y = "column:rate"
+[equation]
+expression = "rate"
+[[reference]]
+parameter = "threshold"
+[[annotate]]
+selection = "slow"
+label = "First slow sample {first}"
+"#;
+    let (data, svg, _) = success(root.path(), request);
+    assert!(data["layout"][0]["callouts"][0]["rect"].is_null());
+    let doc = roxmltree::Document::parse(&svg).unwrap();
+    let height: f32 = doc
+        .root_element()
+        .attribute("height")
+        .unwrap()
+        .parse()
+        .unwrap();
+    let note = doc
+        .descendants()
+        .find(|n| {
+            n.attribute("data-text")
+                .is_some_and(|s| s.contains("First slow sample"))
+        })
+        .unwrap();
+    let bounds = glyph_bounds(&svg[note.range()]);
+    assert!(bounds.bottom() < height - 2., "{bounds:?} height {height}");
+}
+
+#[test]
+fn footer_padding_tracks_the_selected_faces_deepest_ink() {
+    let bytes = include_bytes!("../src/fonts/LatinModernMath-Regular.otf");
+    let face = ttf_parser::Face::parse(bytes, 0).unwrap();
+    let (ch, depth) = (0x20..0x3000)
+        .filter_map(char::from_u32)
+        .filter_map(|c| {
+            let id = face.glyph_index(c)?;
+            let b = face.glyph_bounding_box(id)?;
+            Some((
+                c,
+                -f64::from(b.y_min) * 16. / f64::from(face.units_per_em()),
+            ))
+        })
+        .max_by(|a, b| a.1.total_cmp(&b.1))
+        .unwrap();
+    assert!(
+        depth > 8.,
+        "font must exercise a descent beyond the default allowance"
+    );
+    let root = setup();
+    let request = format!(
+        r#"calculation = "calculations/population.toml"
+type = "line-points"
+y = "column:rate"
+[equation]
+expression = "rate"
+[[reference]]
+parameter = "threshold"
+[[annotate]]
+selection = "slow"
+label = "First slow sample {{first}} {ch}"
+"#
+    );
+    let (data, svg, _) = success(root.path(), &request);
+    assert!(data["layout"][0]["callouts"][0]["rect"].is_null());
+    let doc = roxmltree::Document::parse(&svg).unwrap();
+    let height: f64 = doc
+        .root_element()
+        .attribute("height")
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!(
+        (height - 612.) >= depth + 3.,
+        "height {height}, depth {depth}"
+    );
+    let note = doc
+        .descendants()
+        .find(|n| {
+            n.attribute("data-text")
+                .is_some_and(|s| s.contains("First slow sample"))
+        })
+        .unwrap();
+    let bounds = glyph_bounds(&svg[note.range()]);
+    assert!(f64::from(bounds.bottom()) <= height - 3.);
+}
+
+#[test]
+fn reference_keys_and_long_labels_are_visible_or_fail_before_writes() {
+    let root = setup();
+    let request = r#"calculation = "calculations/population.toml"
+type = "line-points"
+y = "column:rate"
+[equation]
+expression = "rate"
+[[reference]]
+parameter = "threshold"
+label = "Slow cutoff"
+[[reference]]
+parameter = "scale"
+label = "Scale"
+[[annotate]]
+selection = "slow"
+label = "First slow sample {first}"
+"#;
+    let (_, svg, _) = success(root.path(), request);
+    let doc = roxmltree::Document::parse(&svg).unwrap();
+    for key in ["R1 · Slow cutoff", "R2 · Scale"] {
+        assert!(
+            doc.descendants()
+                .any(|n| n.attribute("data-text") == Some(key))
+        );
+    }
+    let patterns: Vec<_> = doc
+        .descendants()
+        .filter_map(|n| n.attribute("stroke-dasharray"))
+        .collect();
+    assert_eq!(patterns.len(), 2);
+    assert_ne!(patterns[0], patterns[1]);
+    let long = request.replace(
+        "First slow sample {first}",
+        &format!("{} {{first}}", "W".repeat(500)),
+    );
+    let bad = setup();
+    let out = run(bad.path(), &long);
+    assert!(!out.status.success());
+    assert!(!bad.path().join("src/study/plots").exists());
 }

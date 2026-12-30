@@ -1,3 +1,4 @@
+mod common;
 use mdbook_plotters::run;
 use mdbook_preprocessor::{
     PreprocessorContext,
@@ -39,11 +40,10 @@ fn singleton_irregular_and_large_neighbours_have_distinct_tick_labels() {
             .find(|p| p.extension().is_some_and(|s| s == "svg"))
             .unwrap();
         let svg = fs::read_to_string(svg).unwrap();
-        let lines: Vec<_> = svg.lines().collect();
-        let ticks: Vec<_> = lines
-            .windows(2)
-            .filter(|l| l[0].contains("y=\"482\"") && l[0].starts_with("<text "))
-            .map(|l| l[1])
+        let ticks: Vec<_> = common::texts(&svg)
+            .into_iter()
+            .filter(|(_, _, y, a)| *y == 482. && a == "middle")
+            .map(|(s, _, _, _)| s)
             .collect();
         assert!(ticks.len() >= 2, "{xs:?}: {ticks:?}");
         assert_eq!(
@@ -103,25 +103,14 @@ fn y_ticks_preserve_nearby_values_and_remain_readable() {
         for (i, y) in ys.iter().enumerate() {
             assert_eq!(projection["points"][i][1].as_f64().unwrap(), *y);
         }
-        let lines: Vec<_> = svg.lines().collect();
-        let ticks: Vec<_> = lines
-            .windows(2)
-            .filter(|l| l[0].starts_with("<text x=\"113\"") && l[0].contains("text-anchor=\"end\""))
-            .map(|l| {
-                (
-                    l[0].split(" y=\"")
-                        .nth(1)
-                        .unwrap()
-                        .split('"')
-                        .next()
-                        .unwrap(),
-                    l[1],
-                )
-            })
+        let ticks: Vec<_> = common::texts(&svg)
+            .into_iter()
+            .filter(|(_, _, _, a)| a == "end")
+            .map(|(s, _, y, _)| (y, s))
             .collect();
         assert!(ticks.len() >= 2, "{ys:?}: {ticks:?}");
-        let positions: HashSet<_> = ticks.iter().map(|t| t.0).collect();
-        let labels: HashSet<_> = ticks.iter().map(|t| t.1).collect();
+        let positions: HashSet<_> = ticks.iter().map(|t| t.0.to_bits()).collect();
+        let labels: HashSet<_> = ticks.iter().map(|t| &t.1).collect();
         assert_eq!(positions.len(), ticks.len(), "{ys:?}: {ticks:?}");
         assert_eq!(labels.len(), ticks.len(), "{ys:?}: {ticks:?}");
         let bounds = projection["bounds"].as_array().unwrap();
@@ -134,7 +123,7 @@ fn y_ticks_preserve_nearby_values_and_remain_readable() {
             0.0
         };
         for (position, label) in &ticks {
-            let pixel: f64 = position.parse().unwrap();
+            let pixel = *position;
             let expected = (lo - offset) + (471.0 - pixel) / 443.0 * (hi - lo);
             let actual: f64 = label.parse().unwrap();
             assert!(
