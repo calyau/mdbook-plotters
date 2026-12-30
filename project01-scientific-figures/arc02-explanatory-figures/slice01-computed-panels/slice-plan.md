@@ -1,6 +1,6 @@
 # Slice 01 · Computed panels
 
-**Active · v1.0 · 30 December 2026**
+**Closed locally · v1.1 · 30 December 2026**
 
 Build from d1d0d907200f74390d64b81d0e91014fc6ac0605 on feature/explanatory-figures. Deliver usable single/two-panel HTML from native inline/shared/generated documents with automatic equations, precise independent domains and inclusive viewport. Also deliver raw explicit order-by geometry and line/line-points while preserving the minimal raw scatter. Annotations, references, variants, labelled numeric Y ticks and themes land in the following assigned increments. Preserve design contract and no-write failure policy for each new path.
 

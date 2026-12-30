@@ -1,0 +1,13 @@
+# Slice 03 · Book-wide styles and measured typography
+
+**Active · v1.0 · 30 December 2026**
+
+Build from independently accepted ecb5aa51489273cc18e913624a55142c631f823e on feature/explanatory-figures. Complete Arc 02's public book-root theme defaults, per-figure precedence and effective style/font identity. Deliver measured aligned axes, readable bounded callouts with honest fallback, local portable glyphs and the polished standalone HTML exercise book. Preserve all numerical, geometry, MathML, no-match/binding, display and host/asset contracts. This is the final planned increment, followed by a separate fresh independent composition gate. EPUB and actual sibling composition stay Arc 03, project acceptance stays with Duncan.
+
+CDC inspected current Style, Panel::svg, lib::render/html, strict Config/Request and the complete preceding review. Current styles are one private default with fixed margins, titles above backgrounds, full numeric projections and structured marks. The final implementation should retain that single owner, resolve themes from book root, then perform measured layout before drawing. Cached fontdb query/with_face_data, rustybuzz shaping, ttf-parser glyph metrics and resvg/usvg public APIs were checked. A real temporary ttf-parser consumer confirmed Latin Modern Math glyphs for ♯, ♭, τ, π, accents and arrows, with a complete local GUST/LPPL license route. Parent reader feedback and the full project design define the binding presentation contract. The prompt supplies concrete layout/identity checks and complete P10 precedence. Readiness is source-grounded and complete. No unresolved scope or acceptance choice remains.
+
+Artifacts are not expected routinely. A concrete unmet review need may use this slice's artifacts/ home. Shipped fonts/examples/docs remain source deliverables with provenance, not planning artifacts.
+
+## Assignment history
+
+- 2026-12-30 · cc-prompt.md · initial assignment, active. Current assignment is cc-prompt.md. Five refinement passes is the cap. CC owns source/index and this closing-report.md until explicit return. CDC suspends planning writes.

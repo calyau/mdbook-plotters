@@ -56,3 +56,58 @@ No durable supporting artifacts were created under artifacts/. The source exampl
 ## Ownership return
 
 CC explicitly releases source/index and this closing-report.md to CDC now. No further source or planning edits will be made under this assignment. All six rows await independent CDC verification.
+
+## Refinement 01 · 30 December 2026
+
+### Assignment and preflight
+
+Current assignment is cc-prompt-iteration01.md at planning 1fe9d9c. Source began clean at fec879147680cf672836ce3c5759e6030d883e0b on feature/explanatory-figures. The final proposed source is ecb5aa51489273cc18e913624a55142c631f823e. Source and index are clean. The commit carries adjacent Codex and Billo AI co-author trailers, verified with git interpret-trailers. No planning commit or external action occurred.
+
+Before source edits I read the complete refinement prompt, current slice plan and ledger, independent verification, predecessor prompt and current closing report. The design's Numerical meaning and labels and Agreement with mdbook-mathscribe sections were read in full. The first combined output was truncated. A bounded read recovered the full verification, predecessor prompt, closing report and required design sections. The prior report preserves the initial assignment's reading limitation. Prior skill and ownership contracts continue to apply.
+
+The preflight was sent to CDC before source mutation. labels.rs skipped non-parameter references on no-match before validating their bindings. The pinned publication.rs resolve, column, derived and raw implementations distinguish unknown names, unavailable coordinates and contextual DataError. The coordinate table exposes all captured rows, including rows without a derived value. lib.rs emitted raw numeric values in its HTML loop even though computed.rs already captured display_values. The repair validates binding names independently of selected coordinates, then uses the captured display text for computed table cells with a length invariant. Raw values retain their shortest-roundtrip formatting.
+
+### Fresh and retained row evidence
+
+All rows are proposed done pending independent CDC review.
+
+| Row | Status | Evidence |
+|---|---|---|
+| R1 | done | The new emitted_tables_use_published_precision test checks actual HTML row 17 at precision 0, 2 and 15. Numeric JSON remains 98.95459223036794 and selection remains 18. The same-process variants test runs narrow, default, rounding, narrow in one book invocation and checks 19, 17, 18, 19, unchanged key pair 22–23 and effective reference heights. Existing real-file edit and precision rejection tests pass. |
+| R2 | done | The existing effective-reference, global-selection, unchanged equation and population tests pass. The new no-match test checks unknown parameter bindings and valid empty derived domains. A real match on the empty derived column produces UnavailableCoordinate. |
+| R3 | done | Existing irregular 2→5, final-row and undefined-Y failure, equal-Y shade and full/partial clipping geometry tests pass unchanged. |
+| R4 | done | New public-binary tests reject unknown result, field, next and parameter tokens on no-match. Known result and fields remain valid without a match. A sparse field present only in a later input row establishes the binding. Actual selected values still resolve normally when a match exists. Existing token escaping and full-series tick-name checks pass. |
+| R5 | done | HTML now indexes published display text only after verifying its length against computed points. Actual SVG point, pair, shade and reference geometry tests and the prior title, viewBox, tick and input-mode checks pass. Numeric JSON and geometry remain unchanged. |
+| R6 | done | The complete example and prior C2 frequency perturbation, generated 128/127 and population no-match tests pass. The final verified package built the real example. Independent staged host edits checked precision 0, 2 and 15, identical numeric values and first selection 18, stable repeat assets and rejection of an unknown no-match binding without new assets. |
+
+### Precision discrepancy
+
+The issued prompt requested 98.954592230367937 at precision 15. The actual published binary64 value is hexadecimal 0x1.8bd180a029c8bp+6, with exact decimal value 98.9545922303679361675676773302257061004638671875. It rounds to 98.954592230367936 at 15 decimal places. Python Decimal.from_float and formatting independently confirm this. CDC confirmed the literal oracle was incorrect and accepted preserving the core publication formatter. The issued prompt remains unchanged. The JSON shortest-roundtrip representation remains 98.95459223036794.
+
+### Gates and candidate
+
+At ecb5aa51489273cc18e913624a55142c631f823e all 37 tests pass. Cargo fmt --check, cargo clippy --offline --locked --all-targets --all-features -- -D warnings, cargo test --offline --locked --all-features, cargo doc --offline --locked --no-deps and cargo package --offline --locked passed. Package verification compiled the 46-file archive. SHA-256 3b4ef0fe40a5a4e08396cb73aab61b71d4529b9ea60f8bc1f79798a3bc790803. The verified extracted archive was installed offline into /private/tmp/plotters-s02-refine01.zV2ir6/install.
+
+The clean actual mdBook 0.5.4 candidate chapter is /private/tmp/plotters-s02-refine01.zV2ir6/candidate-book/book/study/index.html.
+
+Its two-panel SVG is /private/tmp/plotters-s02-refine01.zV2ir6/candidate-book/book/study/plotters-assets/scatter-59cbce3dca84aa407cbfae163198446ae4270b34de3f2f0d62d340867b41beab.svg.
+
+The early real-host preview was sent to CDC while gates ran. The installed-package host-check copy under /private/tmp/plotters-s02-refine01.zV2ir6 was edited independently. All three precision builds showed the specified core values and unchanged selection. Repeats preserved asset hashes. An unknown no-match binding failed without creating assets.
+
+### Failures and limits
+
+The first regression compilation used the wrong tuple destructuring. The fixture initially omitted required description and selection symbol fields, and the multi-figure test initially counted JSON links alongside SVG links. These were corrected before interpreting the regression results. The intended pre-fix tests exposed the missing binding and reader precision behavior. The precision 15 literal discrepancy is recorded above. Clippy requested a match guard for the column check, which was corrected. The first host inspection script split at prose instead of the figure caption, then passed with the correct HTML boundary. Earlier failures and the initial implementation report remain preserved above.
+
+### Bubble-up to the arc
+
+1. The explained-results increment is proposed complete at ecb5aa51489273cc18e913624a55142c631f823e on the dedicated source branch. The two reader-facing defects are repaired and the same-process variant contract is directly tested.
+2. No structural resequencing is needed. Binding validation can use the published column registry and captured input coordinates without a new schema. The one-digit precision discrepancy is resolved by the binary64 publication contract. Theme, measured typography and final mobile polish remain Slice 03.
+3. The specified/delivered diff retains R1 replay and display separation, R2 global selections and references, R3 ordered pairs and clipping, R4 closed labels and binding checks, R5 actual readable tables and SVG geometry, and R6 complete examples and host/package replay. No public grammar or scientific policy changed. EPUB and real sibling composition remain Arc 03.
+
+### Artifact inventory and ownership return
+
+No durable supporting artifacts were added under artifacts/. The tests and source changes are deliverables. The temporary host and package paths above are available for review.
+
+CC explicitly releases source/index and this closing-report.md to CDC now. No further source or planning edits will be made under this assignment.
+
+CDC independently accepted refinement 01 at ecb5aa5. See cdc-verification.md and cdc-retrospective.md for the acceptance and learning record.
