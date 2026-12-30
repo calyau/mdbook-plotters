@@ -1,11 +1,11 @@
 # Scientific figures in mdBook
 
-**Project 01 · v1.3 · Arc 01 active · 30 December 2026**
+**Project 01 · v1.4 · Arc 01 closed locally · 30 December 2026**
 
 | Field | Value |
 |---|---|
 | project | `project01-scientific-figures` |
-| status | Active. Arc 01 authorized locally. Arcs 02 and 03 remain prospective. |
+| status | Active project. Arc 01 closed locally at d1d0d90 after fresh composition acceptance. Arcs 02 and 03 remain unopened. |
 | depends-on | Mathscribe 0.1.0, Plotters, a compatible mdBook host and local rendering resources. EPUB and the real sibling are later integration dependencies. |
 | blocks | The illustrated Chapter 65 authoring workflow in Open Tone Harmony |
 | related | calyau/mathscribe Project 01, calyau/mdbook-mathscribe Project 01, music-comp/mdbook-fermata, cnbb/open-tone-harmony |
@@ -21,7 +21,7 @@ Panel A plots the interval to the next harmonic at the **lower** partial number.
 
 ## Three author journeys
 
-All `plotters` blocks below are **proposed TOML syntax**. Each is a complete figure request for the example layout. No Rust, shell command or arbitrary expression in a label. [Design](design.md#the-fence-contract) defines the options, defaults and errors.
+The raw scatter form is supported by the accepted Arc 01 implementation. Inline and shared computed forms below remain **proposed TOML syntax** for Arc 02. Each is a complete figure request for its example layout. No Rust, shell command or arbitrary expression in a label. [Design](design.md#the-fence-contract) defines the options, defaults and errors.
 
 ### 1. Plot two supplied columns
 
@@ -162,3 +162,11 @@ During Arc 01 Duncan said “one of the things we're going to want to do is styl
 Arc 02 will use book.toml [preprocessor.plotters] default-theme = "oth" to select a named style from book-root theme/plots.toml. A contained book-local theme-file override may relocate that file. A figure's explicit theme overrides the book selection. With neither selection, use the built-in fallback. Missing explicitly selected themes or files fail rather than silently falling back. Resolution never depends on the chapter directory. Global style edits must change all inheriting charts, leave an explicitly selected alternative unaffected when its resolved style is unchanged, and leave numerical data untouched. Record the exact precedence and exercise it across nested chapters before acceptance. This public work remains Arc 02 and is not started here.
 
 - v1.3 · 2026-12-30 · Duncan's Arc 01 style steering adds a bounded internal default-style boundary now and explicit book-wide selection/precedence acceptance for Arc 02. Slice 01 independently delivered P1 at 34b7edc. No later-arc execution or external action is authorized.
+
+## Arc 01 local outcome
+
+The raw scatter binary, nested book, precise reader values, safe host/asset lifecycle and single internal default-style owner are accepted at d1d0d907200f74390d64b81d0e91014fc6ac0605 on feature/local-scatter. The [fresh independent composition record](arc01-local-scatter/cdc-verification.md) passes all six arc rows. P1 and P6 are done locally. Source/package gates pass with 22 tests, actual extracted-package installation and real mdBook 0.5.4 build/edit/serve. Root's actual offline WebKit checks cover desktop and phone reader layout. Both slices and the arc have complete retrospectives.
+
+The three-arc roadmap remains intact. P10 records Duncan's book-wide public-theme intent for Arc 02, while only the internal style boundary was implemented here. Arc 02 is not opened. Main remains 90e6077242e031fdf0917d2964eda8cb054107c0. Integration, pushes, publication and Duncan's explicit project acceptance retain their own authority gates.
+
+- v1.4 · 2026-12-30 · Arc 01 bubbled up complete local acceptance at d1d0d90 after fresh independent composition. P1/P6 closed, all findings and retrospectives reconciled. No new arc or resequencing is needed, and public themes/calculations/publication remain future work.

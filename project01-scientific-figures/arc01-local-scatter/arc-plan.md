@@ -1,6 +1,6 @@
 # Arc 01 · A local scatter plot
 
-**Composition review pending · v1.3 · 30 December 2026**
+**Closed locally · v1.4 · 30 December 2026**
 
 Deliver an installable Rust binary and usable nested HTML scatter book with correct supplied coordinates, readable labelled axes, complete full-precision values, initial author guide and safe local host/asset behavior. Source baseline is main 90e6077242e031fdf0917d2964eda8cb054107c0. Implementation branch is feature/local-scatter. Project authority and design govern.
 
@@ -27,3 +27,9 @@ During Arc 01 Duncan added book-wide style intent. The bounded addition to Slice
 - v1.2 · 2026-12-30 · Recorded Duncan's explicit style steering and root's full-size-link/inventory observations before Slice 02 assignment. These are bounded additions within the authorized local arc.
 
 - v1.3 · 2026-12-30 · Slice 02 independently closed with all six rows, exact default-style preservation, real watch/edit and read-only staging. Both children are closed. Fresh no-history composition review is the remaining arc gate. No Arc 02 advancement is authorized.
+
+## Final independent gate
+
+Fresh no-history /root/cdc01/composition, OpenAI gpt-6.1-sol high, accepted source d1d0d907200f74390d64b81d0e91014fc6ac0605 with A1–A6 passing and no unresolved acceptance finding. The actual package/book/serve reproduction and complete bubble-up are recorded in cdc-verification.md. All child and arc retrospectives are complete. The local Arc 01 Autonomous endpoint is reached. No next arc is opened.
+
+- v1.4 · 2026-12-30 · Fresh independent composition passed at d1d0d90 after all six arc rows and actual installed host behavior were reproduced. Closed locally, with main/integration/publication and later/project gates unchanged.
