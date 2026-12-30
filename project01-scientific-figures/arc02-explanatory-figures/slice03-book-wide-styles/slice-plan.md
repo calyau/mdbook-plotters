@@ -14,3 +14,6 @@ Artifacts are not expected routinely. A concrete unmet review need may use this 
 
 - 2026-12-30 · cc-prompt.md returned at c4d9db2. Independent review reproduced 45 tests, package/install and the real book, while confirming two additional vertical-metric witnesses beyond the successful default/compact reader cases.
 - 2026-12-30 · cc-prompt-iteration01.md issued, first refinement, active. Current assignment is cc-prompt-iteration01.md. Preserve the complete original report and successful reader evidence. No scope or structural change is required.
+
+- 2026-12-30 · cc-prompt-iteration01.md returned at 9be2188. The actual source resolves both vertical-ink findings, and root passed the complete repaired preview. Full acceptance remains open for the distinct default/custom pair text requirement.
+- 2026-12-30 · cc-prompt-iteration02.md issued, second refinement, active. Current assignment is cc-prompt-iteration02.md. Preserve prior assignments and their evidence. No structural arc change is required.

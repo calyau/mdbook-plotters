@@ -65,3 +65,52 @@ No durable supporting artifacts were added under artifacts/. Fonts, licenses, ex
 ## Ownership return
 
 CC explicitly releases source/index and this closing-report.md to CDC now. No further source or planning edits will be made under this assignment. All six rows await independent verification.
+
+## Refinement 01 · 30 December 2026
+
+### Assignment and preflight
+
+The active assignment is cc-prompt-iteration01.md at planning e95ad28. Source began clean at c4d9db2e0e0978811e6664b3218bf2a2ac9d3011 on feature/explanatory-figures. The proposed delivery is 9be218864317b70e3dbdff61b3592f59e4ae53c0 on the same branch. Source and index are clean. The local commit has adjacent Codex and Billo AI co-author trailers in one paragraph, verified with parsed trailers. No planning commit or external action took place.
+
+The complete refinement prompt, slice plan and ledger, CDC verification, predecessor prompt and current closing report were read. The design Drawing and typography section and current layout::measure, Font::ink_bounds and outline_svg, Panel::svg_layout and lib::render were inspected. Prior contracts remain active. The preflight went to CDC before source mutation. The earlier report and independent findings remain above and in cdc-verification.md.
+
+CDC's supported heading-size 48 witness had a baseline at 21 and actual ink from -33.312 to +0.528 relative to baseline, placing its top at -12.312. Its Value {first} √ witness placed 15.36 pixels of descender below a fixed baseline, extending 9.36 pixels beyond the callout box. These are distinct from the successful default and compact examples.
+
+### Fresh and retained row evidence
+
+All rows are proposed done pending independent CDC review.
+
+| Row | Status | Evidence |
+|---|---|---|
+| T1 | done | Retained strict theme precedence, root/relocation, path, font and failure tests pass unchanged. No public grammar or resolution changes. |
+| T2 | done | Retained selected/unused style and font identity tests pass. The fresh installed host replay confirms the quiet override and unchanged scientific values and run identities for presentation edits. |
+| T3 | done | Actual heading ink determines a shared title band and per-title origin. Plotters draws from the measured common top. The public-binary regression uses size 48 and two titles with different descenders, checks actual usvg glyph bounds against canvas and plot, and independently maps every SVG point to the measured rectangle. Oversized titles fail before writes. Existing numerical, reference, tick, alignment and paint-order oracles pass. |
+| T4 | done | Callout boxes use actual ink bearings, ascent and descent, with padded text origins passed to drawing. Public-binary tests inspect actual usvg outlines for the radical and a negative-bearing glyph, with positive margins on every side. Existing collision, keyed fallback and deepest-footer tests pass. |
+| T5 | done | Retained reader prose, MathML, tables, accessible links and scoped mobile layout pass. Root confirmed the repaired complete example in actual WebKit across 11 SVGs and 258 label groups, with a readable raster. A separate default pair-text issue was reported for the next bounded packet and remains outside this refinement. |
+| T6 | done | All shipped examples build through the actual mdBook 0.5.4 host from a distinct offline package installation. Read-only source bytes and modes remain unchanged. Original/repeat and separate data, parameter, equation, precision, theme and font edits pass. Invalid theme input fails without new assets. |
+
+### Gates and review paths
+
+Cargo fmt --check, strict offline locked all-target/all-feature clippy, cargo test --offline --locked --all-features, cargo doc --offline --locked --no-deps and cargo package --offline --locked passed. All 47 tests pass. The verified 61-file package SHA-256 is 034fae7a6e791fdb94b2c02589885ed27abe9ab336ecc1dea161e11e64942a31. It was extracted and installed into /private/tmp/plotters-s03-refine01.RwA288/install. The fresh host replay under that directory built 11 figures, reproduced stable repeat identities and restored every independent edit. Data changed six figures, parameter and equation three each, precision one, and theme and font ten each. The explicit quiet figure remained stable.
+
+The early complete reader preview is /var/folders/_j/0spgkqmj781_drg31_1tzgtr0000gn/T/plotters-study.lX1Wxl/book/study/index.html.
+
+Its representative SVG is /var/folders/_j/0spgkqmj781_drg31_1tzgtr0000gn/T/plotters-study.lX1Wxl/src/study/plotters-assets/scatter-d95f53f6b3f8aa77aa3c66e89872b304c68e70828fca3acf9fad8fbae1a8f4a0.svg.
+
+The exact resvg raster is /private/tmp/plotters-s03-refine01-main.png. The packaged book is /private/tmp/plotters-s03-refine01.RwA288/staged-book/book/study/index.html.
+
+### Failures and limits
+
+The two independent vertical-ink counterexamples remain recorded above and in CDC's verification. The original implementation's fixed heading baseline and fixed callout height were insufficient. The repair keeps the original preferred baseline and minimum box dimensions where they fit, growing the shared band or box only when ink requires it. Focused regressions and all gates passed. The current root reader confirmation covers the complete shipped preview. No calculation, selection, theme precedence or public grammar changed. EPUB and sibling composition remain later work.
+
+### Bubble-up to the arc
+
+1. The style increment is proposed complete at 9be218864317b70e3dbdff61b3592f59e4ae53c0. The repair gives supported larger headings and deep or overhanging callout glyphs sufficient measured space.
+2. No structural resequencing is needed. The new default pair-text finding belongs to the next bounded reader refinement. The separate composition review remains pending.
+3. The specified-versus-delivered diff retains T1 precedence and validation, T2 effective identity and isolation, T3 measured aligned geometry and actual glyphs, T4 bounded collision-aware labels and fallback, T5 complete accessible reader examples, and T6 offline package and host replay. This refinement completes vertical ink ownership for headings and callouts. No numerical policy, scientific grammar or scope changed.
+
+### Artifact inventory and ownership return
+
+No durable supporting artifacts were added under artifacts/. Source tests are deliverables. Temporary package, host, preview and raster paths are recorded above.
+
+CC explicitly releases source/index and this closing-report.md to CDC now. No further source or planning edits will be made under this assignment.
