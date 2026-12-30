@@ -170,3 +170,11 @@ The raw scatter binary, nested book, precise reader values, safe host/asset life
 The three-arc roadmap remains intact. P10 records Duncan's book-wide public-theme intent for Arc 02, while only the internal style boundary was implemented here. Arc 02 is not opened. Main remains 90e6077242e031fdf0917d2964eda8cb054107c0. Integration, pushes, publication and Duncan's explicit project acceptance retain their own authority gates.
 
 - v1.4 · 2026-12-30 · Arc 01 bubbled up complete local acceptance at d1d0d90 after fresh independent composition. P1/P6 closed, all findings and retrospectives reconciled. No new arc or resequencing is needed, and public themes/calculations/publication remain future work.
+
+## Arc 02 Autonomous Mode authority
+
+Duncan requested “Fantastic!! :-D Okay, let's merge to main and then push main and planning branches, and then let's dive into Arc 02 in Autonomous Mode, same models and settings as Arc 01, all the way through without pausing unless we hit issues :-)”. Root completed the authorized fast-forward and pushes, verifying source main d1d0d907200f74390d64b81d0e91014fc6ac0605 and clean planning 89405572068580e3d667711e9505da164b9992a8. This supersedes the earlier historical main/Arc 02 status only. CDC /root/cdc02 created feature/explanatory-figures from that main. The local Arc 02 endpoint includes source/planning commits, independent slice review, a fresh independent arc composition gate and retrospectives. No further push, merge, release, sibling edit or Arc 03 execution is authorized.
+
+The exact Arc 01 assignments continue, CDC OpenAI gpt-6.1-sol high, CC OpenAI gpt-6-luna high fork_turns none, fresh arc reviewer OpenAI gpt-6.1-sol high fork_turns none. The [Arc 02 plan](arc02-explanatory-figures/arc-plan.md) records stable ownership, complete scope and three usable increments. P2/P7/P10 and the HTML share of P8 are retained without silent scope loss. P3/P4/P5/P9 and the publication/EPUB share of P8 remain later gates.
+
+- v1.5 · 2026-12-30 · Opened Arc 02 after completed authorized Arc 01 integration and push. Retained original roadmap and exact selected models/settings, with local-only endpoint.

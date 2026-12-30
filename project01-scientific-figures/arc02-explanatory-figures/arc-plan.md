@@ -1,0 +1,21 @@
+# Arc 02 · Explanatory figures
+
+**Active · v1.0 · 30 December 2026**
+
+Deliver inline and shared Mathscribe documents, finite generated series, aligned panels, automatic native MathML, reference lines, named selections and pair annotations, explicit geometry and a shipped HTML exercise book. Preserve the complete project design and exercise matrix, P2/P7/P8 and Duncan's P10 book-wide style decision. Arc 01 is integrated on main d1d0d907200f74390d64b81d0e91014fc6ac0605. Arc 02 source branch is feature/explanatory-figures. No main edit, push, merge, release, sibling mutation or Arc 03 execution is authorized.
+
+| Slice | Usable increment | State |
+|---|---|---|
+| 01 · Computed panels | Raw explicit geometry and line modes, inline/file/generated documents, independent full domains and viewport, aligned panels, equations, reader tables and usable HTML examples | active |
+| 02 · Explained results | Full-precision parameter replay and precision policy, named reference lines, point/pair annotations, label vocabulary, numeric tick labels, clipping/no-match, complete numerical exercise matrix | planned |
+| 03 · Book-wide styles | Named book-root themes and precedence, measured typography and callout layout, local font provisioning, complete polished author exercise book and rebuild/package composition | planned |
+
+The first two-panel HTML candidate is delivered early to root for actual offline WebKit desktop/phone review during CC work. The complete shared C2 fence lands by Slice 03. No annotations/themes are claimed in Slice 01. Every increment ships real author examples and guide wiring. Versioned registry Mathscribe 0.1.0 and mdBook 0.5.4 remain the dependency and host contract. HTML-only remains explicit. EPUB, actual sibling both-order composition, publication/edition acceptance and final project acceptance stay Arc 03/project gates. P8 is closed only for the assigned HTML share, with publication typography and EPUB limits explicit.
+
+Duncan authorized the exact Arc 01 models/settings again. CDC /root/cdc02 is OpenAI gpt-6.1-sol high. CC is OpenAI gpt-6-luna high, fork_turns none. Fresh independent arc composition is a separate OpenAI gpt-6.1-sol high no-history context. This two-contributor Autonomous arrangement includes Expedited Mode, five refinement passes, direct preserved prompts, independently reproduced slice cdc-verification.md and fresh attributed arc cdc-verification.md. CDC owns planning/index except each named CC closing-report.md. CC exclusively owns source/index during an issued assignment and CDC suspends planning mutations. Ownership returns explicitly before review. Reviewer owns only its verification record and temporary build outputs while CDC suspends planning changes.
+
+All commits carry adjacent Codex <noreply@openai.com> and Billo AI <ai-engineering@billo.systems> co-author trailers in one paragraph, checked by git interpret-trailers. No pipeline configuration exists and no external actions are needed. Supporting artifacts are optional and only created for unmet concrete evidence needs under the owning slice artifacts/. Source examples remain in source. Retrospectives at each slice and arc close and complete three-question bubble-up are mandatory.
+
+## Version History
+
+- v1.0 · 2026-12-30 · Opened Arc 02 under Duncan's same-model Autonomous authority after verified Arc 01 integration. Three usable increments retain every planned author journey and all numerical, geometry and book-wide style obligations.
