@@ -18,16 +18,23 @@ compatible installed toolchain and a separate prefix. The commands below
 also populate Cargo's dependency cache. Subsequent builds can run offline.
 
 ~~~sh
-WORK=$(mktemp -d)
-cargo +1.96.0 install --locked --version 0.5.4 mdbook --root "$WORK/tools"
-cargo +1.96.0 install --locked --version 0.5.4 mdbook-epub --root "$WORK/tools"
-export PATH="$WORK/tools/bin:$PATH"
+TOOL_WORK=$(mktemp -d)
+export CARGO_TARGET_DIR="$TOOL_WORK/cargo-target"
+cargo +1.96.0 install --locked --version 0.5.4 mdbook --root "$TOOL_WORK/tools"
+cargo +1.96.0 install --locked --version 0.5.4 mdbook-epub --root "$TOOL_WORK/tools"
+export PATH="$TOOL_WORK/tools/bin:$PATH"
 ~~~
 
-From an extracted Plotters package, with locked dependencies cached, run
+For the offline route, start in the extracted Plotters package with the
+required tools on PATH and locked dependencies cached. This creates a fresh
+author work directory even if you skipped online provisioning. The export
+replaces any inherited CARGO_TARGET_DIR with a writable directory under WORK,
+so both installs can build while the original package remains read-only.
 
 ~~~sh
+WORK=$(mktemp -d)
 ROOT=$(pwd)
+export CARGO_TARGET_DIR="$WORK/cargo-target"
 cargo +1.95.0 install --offline --locked --path "$ROOT" --root "$WORK/install"
 export PATH="$WORK/install/bin:$PATH"
 mdbook --version
@@ -43,7 +50,8 @@ The install above builds the package in a separate prefix. Keep the original
 package read-only if desired. Staging enables writes and owner write access
 only in the new copy.
 
-Keep this WORK directory for the remaining commands. For the paired route,
+Keep WORK and CARGO_TARGET_DIR for the remaining commands. The sibling
+installation uses the same writable target. For the paired route,
 set MATHSCRIBE_PACKAGE to the extracted, accepted Mathscribe source directory
 with its locked dependencies cached. Install into a separate prefix and check
 the executable capabilities.
@@ -160,6 +168,11 @@ Check nested image paths in the resulting EPUB before adopting any helper.
 
 ## Complete paired figure
 
+Use the staged paired book, with this fence in
+`$WORK/paired/src/study/README.md`. Its calculation and data live in
+`$WORK/paired/src/calculations/` and `$WORK/paired/src/data/`. The
+paired root chapter is `$WORK/paired/src/intro.md`.
+
 The following is the shared two-panel request in the nested study. The
 preceding prose and the equation, worked example, table and provenance
 use the same calculation. The second figure in the paired example sets
@@ -206,6 +219,33 @@ shade = "row"
 label = "{first} and {next:partial} share {field:midi.name}"
 ```
 ````
+
+## Standalone lesson workspace
+
+The lessons from Supplied observations through Share a style across the book
+use the staged standalone book. Put each figure fence in
+`$WORK/standalone/src/study/README.md`, replacing the corresponding
+example fence there. Raw data and calculations live in
+`$WORK/standalone/src/study/data/` and
+`$WORK/standalone/src/study/calculations/`. Figure paths are relative to
+that chapter. Put book configuration snippets in
+`$WORK/standalone/book.toml` and edit the local theme catalogue at
+`$WORK/standalone/theme/plots.toml`. The shipped chapter already contains
+the complete lessons for comparison.
+
+~~~sh
+cat "$WORK/standalone/src/study/README.md"
+mdbook build "$WORK/standalone"
+~~~
+
+After each edit, rebuild the standalone book with the command above. Its
+HTML study is `$WORK/standalone/book/html/study/index.html` and print
+view is `$WORK/standalone/book/html/print.html`. For a fresh publication
+after rebuilding both editions, choose a new output filename.
+
+~~~sh
+mdbook-plotters finalize-epub "$WORK/standalone/book/epub/Scientific figures.epub" "$WORK/standalone/book/Scientific figures revised.epub"
+~~~
 
 ## Supplied observations
 
@@ -378,14 +418,16 @@ label = "MIDI number"
 ```
 ````
 
-Each figure offers a full-size SVG, a JSON projection and a labelled
-coordinate table. The JSON retains the complete valid domain and the
-visible full-precision coordinates. The example inputs are attributed
+HTML offers a full-size SVG, a JSON projection and a labelled coordinate
+table. The JSON retains the complete valid domain and the visible
+full-precision coordinates. EPUB embeds the PNG and static rounded values
+with labelled full-precision lines. The example inputs are attributed
 in the adjacent fixture directories. No calculation executes code.
 
 ## Explain a calculation
 
-Use a computed figure's `precision` to choose 0–15 decimal places in the
+In the standalone study, replace the corresponding plotters fence with
+the following body. Use a computed figure's `precision` to choose 0–15 decimal places in the
 coordinate table and published labels. The JSON retains full numeric values.
 A reference names an effective parameter. An annotation names a selection
 and defaults to a point at its first match in the complete calculation.
@@ -420,7 +462,8 @@ Each numeric value must have the same supplied label throughout the series.
 
 ## Replay a variant
 
-Declare overrides in the book configuration and select one in a figure.
+Declare overrides in the standalone book configuration and select one in
+a plotters figure in its study chapter.
 
 ```toml
 [preprocessor.plotters.variants.narrow]
@@ -472,9 +515,10 @@ different style leaves the figure unchanged. Scientific values and
 calculation identity remain independent of presentation.
 
 
-The raw-scatter lesson also shows a literal include. Escape its opener in
-the Markdown source when demonstrating it to readers. For an active include,
-provide the named file beside the chapter and remove the escape.
+In the standalone study chapter, add the following literal include example.
+Escape its opener in the Markdown source when demonstrating it to readers.
+For an active include, provide the named file beside the chapter and remove
+the escape.
 
 ~~~~markdown
 ```text
@@ -484,9 +528,20 @@ provide the named file beside the chapter and remove the escape.
 
 ## Edit and rebuild the staged book
 
-The paired chapter uses `{{#ms harmonics param:threshold}}`,
-`{{#ms harmonics equation:interval}}` and the corresponding worked, table
-and provenance views. Both preprocessors share the narrow threshold.
+In `$WORK/paired/src/intro.md`, the paired chapter uses
+`{{#ms harmonics param:threshold}}` and
+`{{#ms harmonics::first-below result:interval}}`. The equation is a
+fenced view. Add this to that chapter to show it again.
+
+````markdown
+```mathscribe,equation
+calculation = "harmonics"
+expression = "interval"
+```
+````
+
+The chapter also contains the worked, table and provenance views. Both
+preprocessors share the narrow threshold.
 The standalone example requires no Mathscribe preprocessor.
 
 Use the staged paired book created above. Make one change at a time and run
@@ -542,6 +597,7 @@ elif case == "parameter":
     text = path.read_text()
     assert text.count("threshold = 90") == 2
     path.write_text(text.replace("threshold = 90", "threshold = 95"))
+    replace(root / "src/study/README.md", "90-cent cutoff", "95-cent cutoff")
 elif case == "precision":
     replace(root / "src/study/README.md", "precision = 2", "precision = 15")
 elif case == "theme":
@@ -570,7 +626,8 @@ done
 
 Inspect each revised chapter, projection and EPUB. The data change moves
 intervals 17 and 18 while the supplied keys stay fixed. The equation change
-updates the formula and values. The threshold changes selections. Precision,
+updates the formula and values. The threshold changes selections. Update the literal figure caption to match
+the new cutoff, as the parameter example does. Precision,
 theme and font preserve numeric coordinates. Restore by using the original
 packaged example to create a new staged book.
 
