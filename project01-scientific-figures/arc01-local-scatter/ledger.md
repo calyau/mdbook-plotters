@@ -2,8 +2,9 @@
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
-| A1 | Raw scatter slice independently closed | Walk slice01 ledger, report and CDC review | correctness-grade | P1 | open | | |
+| A1 | Raw scatter slice independently closed | Walk slice01 ledger, report and CDC review | correctness-grade | P1 | done | Reproduced [Slice 01 verification](slice01-raw-scatter/cdc-verification.md), 34b7edc | |
 | A2 | Host integrity slice independently closed | Walk slice02 ledger, report and CDC review | correctness-grade | P6 | open | | |
 | A3 | Independent installed raw book composes correctly | Fresh package/install, nested host build, all 33 SVG marks and table versus JSON, single edit | correctness-grade | P1 | open | | |
 | A4 | Host/asset contract composes without source corruption | Repeat, malformed, literal, conflict, symlink, staged read-only and concurrent controls | correctness-grade | P6 | open | | |
 | A5 | Findings and next-arc obligations reconciled | Three bubble-up answers, retrospectives, project plan and ledger update, fresh arc verdict | serious | methodology | open | | |
+| A6 | Existing appearance has one internal style owner and complete style identity | Inspect drawing and asset identity, mutate internal style in focused tests without changing data | serious | Duncan style steering | open | | Public theme resolution remains Arc 02 P10. |

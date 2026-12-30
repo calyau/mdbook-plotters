@@ -1,6 +1,6 @@
 # Scientific figures in mdBook
 
-**Project 01 · v1.2 · Arc 01 active · 30 December 2026**
+**Project 01 · v1.3 · Arc 01 active · 30 December 2026**
 
 | Field | Value |
 |---|---|
@@ -154,3 +154,11 @@ Independent slice records use cdc-verification.md. Arc composition uses an attri
 Opening decisions 1–4 are adopted within Arc 01. Target mdBook 0.5.4 only, reserve chapter-local assets, build the sample in disposable staging and require allow-source-writes = true for direct builds. Source reads are restricted to configured book source plus explicit book-local data-dirs. Arc 01 implements only raw scatter. Native documents, explicit geometry and sibling composition retain their later arc obligations. The supplied session AGENTS.md and planning/AGENTS.md apply.
 
 - v1.2 · 2026-12-30 · Duncan authorized Arc 01 in Autonomous Mode. Recorded exact models, local endpoint, two slices, stable ownership and unchanged external gates.
+
+## Book-wide styles decision
+
+During Arc 01 Duncan said “one of the things we're going to want to do is style plots book-wide, so there should be some way of pulling in colour choices, themes, etc., from a base location”. Arc 01 preserves its existing default appearance but centralizes all resolved drawing defaults, including palette, typography, dimensions and stroke weights, in one internal style value and includes that value in asset identity. It exposes no public theme parsing yet.
+
+Arc 02 will use book.toml [preprocessor.plotters] default-theme = "oth" to select a named style from book-root theme/plots.toml. A contained book-local theme-file override may relocate that file. A figure's explicit theme overrides the book selection. With neither selection, use the built-in fallback. Missing explicitly selected themes or files fail rather than silently falling back. Resolution never depends on the chapter directory. Global style edits must change all inheriting charts, leave an explicitly selected alternative unaffected when its resolved style is unchanged, and leave numerical data untouched. Record the exact precedence and exercise it across nested chapters before acceptance. This public work remains Arc 02 and is not started here.
+
+- v1.3 · 2026-12-30 · Duncan's Arc 01 style steering adds a bounded internal default-style boundary now and explicit book-wide selection/precedence acceptance for Arc 02. Slice 01 independently delivered P1 at 34b7edc. No later-arc execution or external action is authorized.
