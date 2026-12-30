@@ -1,12 +1,29 @@
 # Scientific figures in mdBook
 
-**Project 01 · Vision sketch · Source baseline `90e6077`**
+**Project 01 · v1.1 · Proposed for review · 30 December 2026**
 
-Let authors begin with two columns and grow into a publication-quality figure. Keep the Markdown readable, the build local and the plotted values available to readers. The following TOML fences are proposals. One Rust preprocessor uses Plotters to draw and [Mathscribe](https://github.com/calyau/mathscribe) for calculations. It works independently of mdbook-mathscribe.
+| Field | Value |
+|---|---|
+| project | `project01-scientific-figures` |
+| status | Planned. Ready to open Arc 01 after design review. No implementation, assignment or acceptance yet. |
+| depends-on | Mathscribe 0.1.0, Plotters, a compatible mdBook host and local rendering resources. EPUB and the real sibling are later integration dependencies. |
+| blocks | The illustrated Chapter 65 authoring workflow in Open Tone Harmony |
+| related | calyau/mathscribe Project 01, calyau/mdbook-mathscribe Project 01, music-comp/mdbook-fermata, cnbb/open-tone-harmony |
+| baseline | `calyau/mdbook-plotters` main `90e6077242e031fdf0917d2964eda8cb054107c0`. [Original sketch](https://github.com/calyau/mdbook-plotters/blob/275938967bae59df8ab0b7b6d86cdff56e4577cc/project01-scientific-figures/project-plan.md). |
 
-## Three ways to write a figure
+## The figure that should sell the plugin
 
-### Direct data
+When do neighbouring harmonics of C2 first lie less than a semitone apart? When do two neighbours first round to the same piano key? An author should be able to ask both questions in one figure, move the cutoff, then zoom in without changing the answer.
+
+Panel A plots the interval to the next harmonic at the **lower** partial number. Panel B plots the supplied MIDI number at **each** partial. At 100 cents the first pair in A is 17–18, measuring 98.95 cents. Edit one value to 90 and it becomes 19–20, measuring 88.80 cents. B still highlights 22–23 at F♯6, MIDI 90. Crossing an interval threshold and rounding to a key are different operations. Neither measures an auditory limit.
+
+**Readiness.** A temporary Rust consumer compiled with the [published Mathscribe 0.1.0](https://crates.io/crates/mathscribe/0.1.0), Plotters, resvg and mdbook-preprocessor. It produced the two-panel study and ran again offline. A disposable book exercised SVG and PNG placement. [Design and rehearsal](design.md) separates what ran from what the plugin must still do. The renderer, Markdown parser and asset lifecycle are the main work ahead.
+
+## Three author journeys
+
+All `plotters` blocks below are **proposed TOML syntax**. Each is a complete figure request for the example layout. No Rust, shell command or arbitrary expression in a label. [Design](design.md#the-fence-contract) defines the options, defaults and errors.
+
+### 1. Plot two supplied columns
 
 ```plotters
 source = "data/c2.json"
@@ -16,90 +33,112 @@ x = "partial"
 y = "deviation_cents"
 ```
 
-No calculation file or knowledge of mathematical syntax is required. This is a useful first increment in its own right.
+This remains the five-line first lesson. The plugin places the 33 supplied observations at their actual coordinates. Authors need no formula, calculation file or sibling plugin. Add `caption`, `alt` and axis labels for the publication example.
 
-### A local transformation and its equation
+### 2. Explain a local transformation
 
 ```plotters
 type = "line"
+y = "column:interval"
+caption = "Distance to the next harmonic, in cents."
+inline = '''
+schema = 1
+id = "adjacent"
 [data]
 source = "data/c2.json"
 records = "series"
 order-by = "partial"
 step = 1
-[derive]
-interval = "1200 * log2(next(frequency_hz) / frequency_hz)"
 [symbols]
 partial = "n"
 frequency_hz = "f"
 interval = "I"
-[x]
-field = "partial"
-[y]
-field = "interval"
+[derive.interval]
+expression = "1200 * log2(next(frequency_hz) / frequency_hz)"
+description = "Interval to the next partial"
+unit = "cents"
+'''
+
 [equation]
 expression = "interval"
 ```
 
-Desugar inline options into the same core types as an external calculation. A bounded generated domain, e.g. integers 1 through 128 with `1200 * log2((n + 1) / n)`, also uses that path. Transformations, filters, reductions and selection semantics belong to Mathscribe. Keep this a declarative format.
+The inner text is a complete Mathscribe document. Moving those bytes into a file leaves the formula unchanged. Adjust the JSON reference if the file moves to another directory. A generated `[domain]` works through the same document route. The symbolic equation comes directly from the calculation. It can appear beside an ordinary figure without installing mdbook-mathscribe.
 
-### Two panels, one named calculation
+### 3. Share a calculation across panels and prose
 
-Use the founding example from `mathscribe` on branch `planning` under `artifacts/chapter65/`. Plot the lower index of each adjacent pair in A and every visible partial in B.
+Start with [the actual C2 calculation and data](https://github.com/calyau/mathscribe/tree/0.1.0/tests/fixtures/chapter65). Beside the chapter put `calculations/harmonics.toml` and `data/c2.json`. The TOML already contains `../data/c2.json`. The companion prose plugin can use the same file. The book supplies the `oth` theme shown in the [design](design.md#drawing-and-typography).
 
 ```plotters
 calculation = "calculations/harmonics.toml"
 theme = "oth"
 layout = "vertical"
-alt = "Adjacent intervals shrink before two partials first share a piano key."
+caption = "Adjacent intervals and nearest piano keys for the harmonics of C2."
+alt = "Two aligned panels compare shrinking intervals with the first pair that shares a key."
+precision = 2
 
 [x]
-field = "partial"
 range = [14, 24]
-step = 1
+tick-step = 1
+label = "Partial number"
 
 [[panel]]
 title = "A  Interval to the next partial"
 type = "line-points"
 [panel.y]
-field = "interval"
-label = "cents"
+value = "column:interval"
+label = "Cents"
 [panel.equation]
 expression = "interval"
 [[panel.reference]]
-y = "threshold"
-label = "{threshold} cents"
+parameter = "threshold"
+label = "{param:threshold} cents"
 [[panel.annotate]]
 selection = "first-below"
-label = "{partial} to {next(partial)} ({interval:.2f} cents)"
+label = "{first} to {next:partial} ({result:interval})"
 
 [[panel]]
-title = "B  Nearest piano key for each partial"
+title = "B  Nearest piano key"
 type = "line-points"
 [panel.y]
-field = "midi.number"
-tick-labels = "midi.name"
+value = "field:midi.number"
+label = "Nearest key"
+tick-labels = "field:midi.name"
 [[panel.annotate]]
 selection = "first-repeated-key"
 highlight = "pair"
 shade = "row"
-label = "{partial} and {next(partial)}"
+label = "{first} and {next:partial} share {field:midi.name}"
 ```
 
-The horizontal reference, equation and annotations consume core values. Compute across all 33 rows before clipping. In A, x = 24 needs row 25. A threshold of 100 selects 17 → 18, then 90 selects 19 → 20. B keeps 22 and 23 at MIDI 90, F♯6. A viewport that hides the original match must never promote another point to “first”. Suppress the hidden mark with an explicit diagnostic. Use numeric positions for pitch and validate labels for repeated tick values.
+The two panels share a horizontal scale. They have different valid domains. Authoring the same figure with `range = [20, 24]` keeps the first answer offscreen and the second visible. The interval at 24 still uses 25. Keep the full answer in the text alternative. The base example uses a single threshold. The rehearsal superimposed two runs to compare them. An overlay is a possible extension, outside the required grammar.
 
-## Roadmap and acceptance
+## Definition of done
 
-1. **Arc 01 · A local scatter plot.** From the initial repository and a fixed JSON sample, deliver the Rust mdBook preprocessor, author guide and HTML fixture. Reuse core field access when available. Check renderer negotiation, nested chapter paths, invalid fields, structured diagnostics and escaped labels. Capture the plotted coordinates alongside an inspected SVG. No external services.
-2. **Arc 02 · Explanatory figures.** Given Mathscribe's evaluated series and notation, support inline and external calculations, shared axes, annotations, equations and named styles in `theme/plots.toml`. Rebuild the example at both thresholds. Verify accessible captions, label collisions, visible points and highlights against numerical coordinates, then visually inspect both sizes. Retain explicit coordinates for geometry such as the Tonnetz. General graph layout can be its own project.
-3. **Arc 03 · Reproducible publication.** Use SVG for scalable HTML and a high-resolution PNG for EPUB via local rasterisation. Pin fonts or document fallbacks. Review print contrast, dark themes and non-colour cues. Verify manifest entries and chapter-relative links in an extracted EPUB and a reader. Test both preprocessors together and separately, including the OTH image-path helper. Ship the demo chapter and author instructions.
+A second author installs the packaged preprocessor, follows the shipped examples from an independent book and builds local HTML and EPUB after dependencies, tools and fonts are provisioned. All three author journeys work. Readers can find the plotted values, understand a selected result without colour or vision, and follow the same calculation in a sentence and a figure. A real edit changes exactly the dependent outputs. An unrelated dataset also works. No input is silently reinterpreted and a failed rebuild cannot masquerade as a fresh figure. Prove the standalone plugin and real sibling pairing separately.
 
-**Done** when a reader can see the two distinctions offline in both editions, and a second author can recreate each level from the documented examples. The earlier Plotters and resvg trial is a visual reference. Its hard-coded text and layout are precisely the work the plugin should take off the author’s hands.
+## Roadmap
 
-## Authority and current state
+| Arc | Usable outcome | Entry and exit |
+|---|---|---|
+| **01 · A local scatter plot** | Installable Rust binary, nested HTML book, initial author guide and complete raw coordinate table. | Begin on a new source branch from checked main. Use Mathscribe’s ordered JSON API, Plotters SVG and the real mdBook subprocess. Demonstrate the minimal fence, reusable labelled axes, source containment, diagnostics, literal controls and an inspected offline page. Test the asset policy before adding more layouts. |
+| **02 · Explanatory figures** | Inline and file-backed documents, finite generated series, aligned panels, automatic equations, threshold lines, named styles, point and pair annotations, explicit geometry and the HTML exercise book. | Build on Arc 01’s parser, host paths and asset handling. Reproduce the C2 edit, precision and clipping tests, the unrelated example and the numerical/visual checks in the [exercise matrix](design.md#exercise-matrix). Publish working examples as each option lands. |
+| **03 · Reproducible publication** | Scalable HTML, local high-resolution EPUB PNG, reader alternatives, packaged demo, edition matrix and complete author guide. | Exercise independent installation, named fonts, light/dark and print, actual EPUB packaging and reader, OTH helper compatibility and both sibling orders. Resolve the edition issues in [the rehearsal](design.md#what-was-rehearsed). Keep any unverified pairing open. |
 
-Duncan requested a planning sketch. All arcs remain prospective. Before implementation, agree the detailed design and the first active arc, open its ledger and prepare the first slice. The default two-contributor workflow assigns design and review to CDC, implementation and proposed closure to a separate CC, and handoff, scope decisions and integration authority to Duncan. Record independent slice checks in `cdc-verification.md`. No publication is scheduled.
+**First usable increment.** A nested `study/README.md` contains the raw scatter fence, a literal four-backtick teaching copy and prose. Build one SVG and a data view through `mdbook build`. Compare all 33 points with the original JSON. A second run after a one-field edit must change the corresponding point. The [opening fixture](design.md#opening-fixture) specifies the shell contract and failure controls.
+
+## Decisions to confirm at opening
+
+1. Target the tested mdBook 0.5.4 protocol first. The default 0.4.52 binary on this machine uses a different book structure. Keep dual-version support a separate choice.
+2. Prefer native Mathscribe TOML inside `inline` and typed field/column references over the sketch’s abbreviated formula tables and free-form interpolation. Retain raw shorthand for ordinary scatter plots.
+3. Use a reserved, explicitly configured generated directory in the sample’s staged source tree, with chapter-relative links. Decide whether direct author-tree builds may opt into those writes. Keep the real OTH tree untouched during development.
+4. Keep real mdbook-mathscribe composition in P4. It is a dependency for final acceptance only. The two plugins can develop independently and test against the same fixtures without either requiring the other at runtime.
+
+## Authority and history
+
+The [ledger](ledger.md) preserves P1–P5 and adds concrete checks for the boundaries identified in this review. Duncan owns scope, integration, release and project acceptance. The default two-contributor workflow has Sofie as CDC preparing plans and independently reviewing CC’s proposed implementation, with Duncan relaying assignments. Once the design and first arc are agreed, open the arc plan, ledger and first slice under this planning worktree. Keep code, deliverable fixtures and user guides in source. Preserve issued prompts and record independent slice checks in `cdc-verification.md`. Require fresh arc composition and independent project reproduction plus Duncan’s decision. No implementation, release or change to a sibling is authorised by this plan.
 
 ## Version History
 
-- v1.0 · 2026-12-29 · Initial roadmap from the OTH authoring experiments. See the [project ledger](ledger.md).
+- v1.0 · 2026-12-29 · Initial vision from the OTH experiments, preserved at `2759389`.
+- v1.1 · 2026-12-30 · Reconciled the three proposed fences with Mathscribe 0.1.0, the sibling plan and a real two-renderer trial. Replaced speculative core shorthand, distinguished coordinates from display ticks, defined the first increment and retained every founding acceptance obligation. The three arcs remain prospective.
