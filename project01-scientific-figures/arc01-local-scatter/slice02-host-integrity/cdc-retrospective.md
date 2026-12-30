@@ -1,0 +1,9 @@
+# Slice 02 retrospective
+
+CDC /root/cdc01 inspected the initial assignment, complete CC return and actual source/checks through d1d0d90. The host-integrity increment is accepted locally, with six rows independently reproduced and fresh arc composition pending. No correction pass was needed in this slice.
+
+Readonly staging exposed a concrete assumption in the first helper. Copying a readonly tree preserves directory modes, so a fresh destination was not automatically writable. The repair grants owner-write only to the three newly staged directories. Independent before/after byte-and-mode snapshots establish the original copy was preserved. The serve harness also initially failed because its URL extraction was overescaped. CC distinguished that harness defect from plugin behavior, cleaned up the server and reran the real installed process. Both CC and CDC observed exactly the edited pair/mark and a stable watcher rather than inferring watch behavior from a build command.
+
+Root's actual phone reader check identified small scaled image labels while the table remained readable. The explicit full-size SVG link is a proportionate existing-output access improvement. Duncan's new style intent entered through one internal resolved value and identity now, with public precedence recorded for Arc 02. Byte-equal default SVG shows this boundary was added without changing the approved appearance.
+
+Slice 01's recommendations were followed locally. The Slice 02 preflight attests complete required ranges before edits, tests reach final host artifacts, and numerical checks retain the independent geometric oracle. These observations do not establish a general effectiveness comparison or prove attention. The two useful increments kept implementation and lifecycle composition distinct while retaining acceptance and later-arc obligations. No new framework policy, additional evidence archive or roadmap arc is proposed.

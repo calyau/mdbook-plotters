@@ -1,13 +1,13 @@
 # Arc 01 · A local scatter plot
 
-**Active · v1.2 · 30 December 2026**
+**Composition review pending · v1.3 · 30 December 2026**
 
 Deliver an installable Rust binary and usable nested HTML scatter book with correct supplied coordinates, readable labelled axes, complete full-precision values, initial author guide and safe local host/asset behavior. Source baseline is main 90e6077242e031fdf0917d2964eda8cb054107c0. Implementation branch is feature/local-scatter. Project authority and design govern.
 
 | Slice | Usable increment | State |
 |---|---|---|
 | 01 · Raw scatter | Registry Mathscribe ordered data, exact fenced TOML, Plotters SVG, real mdBook 0.5.4 nested sample and guide | closed locally at 34b7edc |
-| 02 · Host integrity | Complete adversarial Markdown/path/asset/rebuild controls and independently replayable staged book | active |
+| 02 · Host integrity | Complete adversarial Markdown/path/asset/rebuild controls and independently replayable staged book | closed locally at d1d0d90 |
 
 Consume registry mathscribe =0.1.0 and mdbook-preprocessor =0.5.4. The tested mdBook binary is /Users/oubiwann/lab/music-comp/mdbook-fermata/.tools/bin/mdbook. Inspect actual API source rather than assuming the default host. Start with raw scatter, string or {field,label} axis forms and caption/alt. Documents, annotations, themes, line plots, explicit geometry, EPUB and sibling composition remain later work.
 
@@ -25,3 +25,5 @@ During Arc 01 Duncan added book-wide style intent. The bounded addition to Slice
 
 - v1.1 · 2026-12-30 · Slice 01 closed after independent raw-data and nearby-Y checks. No structural roadmap change.
 - v1.2 · 2026-12-30 · Recorded Duncan's explicit style steering and root's full-size-link/inventory observations before Slice 02 assignment. These are bounded additions within the authorized local arc.
+
+- v1.3 · 2026-12-30 · Slice 02 independently closed with all six rows, exact default-style preservation, real watch/edit and read-only staging. Both children are closed. Fresh no-history composition review is the remaining arc gate. No Arc 02 advancement is authorized.

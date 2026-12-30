@@ -1,6 +1,6 @@
 # Figure design and implementation notes
 
-**Project 01 · v1.1 · proposal · 30 December 2026**
+**Project 01 · v1.2 · Arc 01 source accepted locally, composition pending · 30 December 2026**
 [Project plan and examples](project-plan.md) · [Acceptance ledger](ledger.md)
 
 ## What was rehearsed

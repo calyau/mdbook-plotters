@@ -1,6 +1,6 @@
 # Slice 02 · Host integrity and shared defaults
 
-**Active · v1.0 · 30 December 2026**
+**Closed locally · v1.1 · 30 December 2026**
 
 Build on independently accepted raw scatter source 34b7edc61889814a9e3655a9073e9401ba00858e on feature/local-scatter. Deliver a reliable real-host book under literal/path/asset/rebuild controls, with an explicit full-size SVG link and documented public inventory. Centralize existing drawing defaults in one internal resolved style per Duncan's new steering, with complete style identity and no public theme parser. Arc/project plans and P6/P10 preserve the boundary.
 
@@ -12,4 +12,8 @@ Implementation recipe and falsifiable tests are in cc-prompt.md. Readiness is so
 
 - 2026-12-30 · cc-prompt.md · initial Slice 02 assignment, active. Five-pass refinement limit.
 
-Current assignment is cc-prompt.md. CC exclusively owns source/index and this slice's closing-report.md until explicit return. CDC suspends planning writes.
+Current assignment cc-prompt.md is accepted at d1d0d907200f74390d64b81d0e91014fc6ac0605. CC exclusively owns source/index and this slice's closing-report.md until explicit return. CDC suspends planning writes.
+
+## Version History
+
+- v1.1 · 2026-12-30 · CDC independently reproduced H1–H6, real installed-package serve and read-only staging and accepted locally. No structural roadmap change.
