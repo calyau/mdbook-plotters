@@ -5,7 +5,11 @@ mod figure;
 mod labels;
 mod layout;
 mod markdown;
+mod publication;
 mod request;
+pub use publication::finalize_epub;
+mod equation;
+mod raster;
 mod style;
 mod typography;
 
@@ -92,37 +96,71 @@ fn link_from(chapter: &Path, asset: &Path) -> Result<String> {
     Ok(out.join("/"))
 }
 
-fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> Result<String> {
-    let caption = r.caption.as_deref().unwrap_or("Plot");
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Edition {
+    Html,
+    Epub,
+}
+
+impl Edition {
+    fn parse(name: &str) -> Result<Self> {
+        match name {
+            "html" => Ok(Self::Html),
+            "epub" => Ok(Self::Epub),
+            _ => bail!("requires mdBook 0.5.4 HTML or EPUB renderer"),
+        }
+    }
+    fn name(self) -> &'static str {
+        match self {
+            Self::Html => "html",
+            Self::Epub => "epub",
+        }
+    }
+}
+
+fn reader_markup(
+    r: &Request,
+    f: &Figure,
+    image: &str,
+    data: &str,
+    edition: Edition,
+) -> Result<String> {
+    let caption = r.caption.as_deref().unwrap_or("Scientific figure");
     let alt = r
         .alt
         .as_deref()
         .unwrap_or("Scientific plot; plotted coordinates follow.");
-    let mut out = format!(
-        "\n\n<div class=\"plotters-figure\"><style>.plotters-figure figure{{margin:0 0 1rem}}.plotters-figure img{{width:100%;height:auto}}.plotters-figure math{{display:block;margin:1rem 0}}.plotters-figure details{{margin:.8rem 0}}.plotters-figure section{{margin:1.2rem 0}}@media(max-width:600px){{.plotters-figure{{margin-inline:-.65rem}}}}</style>\n<figure>\n<img src=\"{}\" alt=\"{}\">\n<figcaption>{}</figcaption>\n</figure>\n<p><a href=\"{}\">Open full-size plot (SVG)</a> · <a href=\"{}\">Download plotted data (JSON)</a></p>\n",
-        escape(svg),
-        escape(alt),
-        escape(caption),
-        escape(svg),
-        escape(data)
-    );
-    out.push_str(&format!(
-        "<details><summary>Figure provenance</summary><p>Source {} · SHA-256 {}</p>",
-        escape(&f.source),
-        escape(&f.sha256)
-    ));
-    if let Some(run) = &f.run_identity {
-        out.push_str(&format!("<p>Calculation run {}</p>", escape(run)));
+    let mut out = String::from("\n\n<div class=\"plotters-figure\">\n");
+    if edition == Edition::Html {
+        out.push_str("<style>.plotters-figure figure{margin:0 0 1rem}.plotters-figure img{width:100%;height:auto}.plotters-figure math{display:block;margin:1rem 0}.plotters-figure details{margin:.8rem 0}.plotters-figure section{margin:1.2rem 0}@media(max-width:600px){.plotters-figure{margin-inline:-.65rem}}@media print{.plotters-figure figure{break-inside:avoid}.plotters-figure .interactive{display:none}.plotters-figure details{display:block}.plotters-figure details::details-content{content-visibility:visible;display:block}.plotters-figure table{break-inside:auto}.plotters-figure tr{break-inside:avoid}}</style>\n");
     }
-    out.push_str("</details>\n");
+    out.push_str(&format!(
+        "<figure>\n<img src=\"{}\" alt=\"{}\" />\n<figcaption>{}</figcaption>\n</figure>\n",
+        escape(image),
+        escape(alt),
+        escape(caption)
+    ));
+    if edition == Edition::Html {
+        out.push_str(&format!("<p class=\"interactive\"><a href=\"{}\">Open full-size plot (SVG)</a> · <a href=\"{}\">Download plotted data (JSON)</a></p>\n", escape(image), escape(data)));
+        out.push_str(&format!("<details class=\"interactive\"><summary>Figure provenance</summary><p>Source {} · SHA-256 {}</p>", escape(&f.source), escape(&f.sha256)));
+        if let Some(run) = &f.run_identity {
+            out.push_str(&format!("<p>Calculation run {}</p>", escape(run)));
+        }
+        out.push_str("</details>\n");
+    }
     for p in &f.panels {
         out.push_str(&format!("<section><h3>{}</h3>\n", escape(&p.title)));
         if let Some(mathml) = &p.mathml {
+            let readable = equation::readable(mathml).context("published equation alternative")?;
             out.push_str(&format!(
-                "<p>{}</p>\n{}\n",
-                escape(p.equation.as_deref().unwrap_or("Equation")),
-                mathml
+                "<p>{}</p>\n",
+                escape(p.equation.as_deref().unwrap_or("Equation"))
             ));
+            if edition == Edition::Html {
+                out.push_str(&format!("{}\n<details><summary>Equation in words and symbols</summary><p>{}</p></details>\n", mathml, escape(&readable)));
+            } else {
+                out.push_str(&format!("<div aria-hidden=\"true\">{}</div>\n<p>Equation in words and symbols: {}</p>\n", mathml, escape(&readable)));
+            }
         }
         let first = p.points.iter().map(|v| v.0).fold(f64::INFINITY, f64::min);
         let last = p
@@ -132,7 +170,24 @@ fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> Result<String> {
             .fold(f64::NEG_INFINITY, f64::max);
         let lo = p.domain.iter().copied().fold(f64::INFINITY, f64::min);
         let hi = p.domain.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-        out.push_str(&format!("<details><summary>Plotted coordinates</summary>\n<p>Plotted range {first}–{last}. Complete valid domain {lo}–{hi} ({} values).</p>\n<table><thead><tr><th scope=\"col\">{}</th><th scope=\"col\">{}</th></tr></thead><tbody>\n", p.domain.len(), escape(&p.x_label), escape(&p.y_label)));
+        if edition == Edition::Html {
+            out.push_str("<details><summary>Plotted coordinates</summary>\n");
+        } else {
+            out.push_str("<h4>Plotted coordinates</h4>\n");
+        }
+        out.push_str(&format!(
+            "<p>Plotted range {first}–{last}. Complete valid domain {lo}–{hi} ({} values).</p>\n",
+            p.domain.len()
+        ));
+        if edition == Edition::Html {
+            out.push_str(&format!("<table><thead><tr><th scope=\"col\">{}</th><th scope=\"col\">{}</th></tr></thead><tbody>\n", escape(&p.x_label), escape(&p.y_label)));
+        } else {
+            out.push_str(&format!(
+                "<table><thead><tr><th scope=\"col\">{} / {}</th></tr></thead><tbody>\n",
+                escape(&p.x_label),
+                escape(&p.y_label)
+            ));
+        }
         if r.source.is_none() && p.display_values.len() != p.points.len() {
             bail!(
                 "computed table values must match plotted points for panel {}",
@@ -145,12 +200,23 @@ fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> Result<String> {
             } else {
                 p.display_values[i].clone()
             };
-            out.push_str(&format!(
-                "<tr><td>{x}</td><td>{}</td></tr>\n",
-                escape(&value)
-            ));
+            if edition == Edition::Html {
+                out.push_str(&format!(
+                    "<tr><td>{x}</td><td>{}</td></tr>\n",
+                    escape(&value)
+                ));
+            } else {
+                out.push_str(&format!("<tr><td>{x}<br />{}", escape(&value)));
+                if value != y.to_string() {
+                    out.push_str(&format!("<br />Full precision: {y}"));
+                }
+                out.push_str("</td></tr>\n");
+            }
         }
-        out.push_str("</tbody></table>\n</details>\n");
+        out.push_str("</tbody></table>\n");
+        if edition == Edition::Html {
+            out.push_str("</details>\n");
+        }
         for reference in &p.references {
             out.push_str(&format!(
                 "<p>Dashed reference · {}</p>",
@@ -180,14 +246,31 @@ fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> Result<String> {
                 _ => out.push_str(&format!("<p>{label}</p>")),
             }
             if pair {
-                out.push_str(&format!(
-                    "<details><summary>Selected pair (full precision)</summary>\n<table><thead><tr><th scope=\"col\">{}</th><th scope=\"col\">{}</th></tr></thead><tbody>\n",
-                    escape(&p.x_label), escape(&p.y_label)
-                ));
-                for (x, y) in &a.endpoints {
-                    out.push_str(&format!("<tr><td>{x}</td><td>{y}</td></tr>\n"));
+                if edition == Edition::Html {
+                    out.push_str("<details><summary>Selected pair (full precision)</summary>\n");
+                } else {
+                    out.push_str("<h4>Selected pair (full precision)</h4>\n");
                 }
-                out.push_str("</tbody></table>\n</details>\n");
+                if edition == Edition::Html {
+                    out.push_str(&format!("<table><thead><tr><th scope=\"col\">{}</th><th scope=\"col\">{}</th></tr></thead><tbody>\n", escape(&p.x_label), escape(&p.y_label)));
+                } else {
+                    out.push_str(&format!(
+                        "<table><thead><tr><th scope=\"col\">{} / {}</th></tr></thead><tbody>\n",
+                        escape(&p.x_label),
+                        escape(&p.y_label)
+                    ));
+                }
+                for (x, y) in &a.endpoints {
+                    if edition == Edition::Html {
+                        out.push_str(&format!("<tr><td>{x}</td><td>{y}</td></tr>\n"));
+                    } else {
+                        out.push_str(&format!("<tr><td>{x}<br />{y}</td></tr>\n"));
+                    }
+                }
+                out.push_str("</tbody></table>\n");
+                if edition == Edition::Html {
+                    out.push_str("</details>\n");
+                }
             }
         }
         out.push_str("</section>\n");
@@ -202,7 +285,7 @@ fn asset_digest(r: &Request, data: &[u8], style: &style::Style) -> Result<String
     identity.extend_from_slice(data);
     identity.extend_from_slice(&serde_json::to_vec(style)?);
     identity.extend_from_slice(
-        b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;svg;measured-v3",
+        b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;resvg-0.46.0;measured-v3",
     );
     Ok(digest(&identity))
 }
@@ -261,9 +344,10 @@ pub fn run(reader: impl Read) -> Result<Book> {
 }
 
 fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
-    if ctx.mdbook_version != "0.5.4" || ctx.renderer != "html" {
-        bail!("requires mdBook 0.5.4 HTML renderer");
+    if ctx.mdbook_version != "0.5.4" {
+        bail!("requires mdBook 0.5.4");
     }
+    let edition = Edition::parse(&ctx.renderer)?;
     let config: Config = ctx
         .config
         .get("preprocessor.plotters")?
@@ -398,17 +482,38 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
                 f.layout = layout::measure(&f.panels, &style)?;
                 let svg = style.face.outline_svg(&render(&f, &style, &f.layout)?)?;
                 let data = serde_json::to_vec_pretty(&f)?;
-                let stem = format!("scatter-{}", asset_digest(&r, &data, &style)?);
+                let png = match edition {
+                    Edition::Html => None,
+                    Edition::Epub => Some(raster::png(
+                        &svg,
+                        style.width,
+                        f.layout.iter().map(|p| p.height).sum(),
+                        style.png_scale,
+                    )?),
+                };
+                let stem = format!(
+                    "scatter-{}-{}",
+                    edition.name(),
+                    asset_digest(&r, &data, &style)?
+                );
                 let rel_dir = chapter_dir.join(&config.assets);
                 let asset = Asset {
                     dir: src.join(&rel_dir),
                     stem: stem.clone(),
                     svg: svg.into_bytes(),
                     data,
+                    png,
                 };
                 let svg_link = link_from(rendered, &rel_dir.join(format!("{stem}.svg")))?;
                 let data_link = link_from(rendered, &rel_dir.join(format!("{stem}.json")))?;
-                Ok((asset, html(&r, &f, &svg_link, &data_link)?))
+                let image_link = match edition {
+                    Edition::Html => svg_link,
+                    Edition::Epub => link_from(rendered, &rel_dir.join(format!("{stem}.png")))?,
+                };
+                Ok((
+                    asset,
+                    reader_markup(&r, &f, &image_link, &data_link, edition)?,
+                ))
             };
             let (asset, text) = prepare()
                 .with_context(|| format!("chapter {}, line {}", chapter.name, fence.line))?;

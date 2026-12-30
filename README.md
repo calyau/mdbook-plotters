@@ -1,10 +1,10 @@
 # mdbook-plotters
 
 A local mdBook preprocessor for scientific figures. It targets mdBook 0.5.4
-HTML and uses Mathscribe 0.1.0 to validate and order JSON observations.
+HTML and EPUB and uses Mathscribe 0.1.0 to validate and order JSON observations.
 Plotters draws the SVG. Inline and shared Mathscribe documents supply calculated
 series and native equations. Each figure includes a values table and
-a downloadable JSON projection.
+a downloadable JSON projection in HTML. EPUB includes local PNG images and static values.
 
 ## Install and try
 
@@ -16,7 +16,15 @@ bash scripts/stage-example.sh --mdbook /path/to/mdbook
 ```
 
 For the computed examples, add `--example explanatory-figures` to the script command.
-The script prints the staged book and HTML paths. Its optional
+To build both editions and publish the EPUB, run
+
+```sh
+bash scripts/stage-example.sh --example explanatory-figures --editions both --mdbook /path/to/mdbook
+```
+
+The script prints the staged book and edition paths. Install mdbook-epub 0.5.4
+on PATH for the EPUB backend. The raw EPUB is retained alongside a separately
+finalized publication EPUB. The optional
 `--output NEW_DIRECTORY` selects a new directory. Supply an mdBook 0.5.4
 executable with `--mdbook` or put it on PATH. The staged copy enables
 generated writes. The checked-in example leaves them disabled.
@@ -31,10 +39,33 @@ files beside your chapters.
 command = "mdbook-plotters"
 after = ["index"]
 before = ["links"]
-renderers = ["html"]
+renderers = ["html", "epub"]
 assets = "plotters-assets"
 allow-source-writes = true
 ```
+
+For both editions, also add the following to `book.toml`:
+
+```toml
+[output.html]
+
+[output.epub]
+epub-version = 3
+additional-css = ["plotters-epub.css"]
+```
+
+Copy `docs/epub.css` to the book root as `plotters-epub.css`. For HTML only,
+use `renderers = ["html"]` and omit the EPUB configuration. Build with mdBook
+0.5.4 and mdbook-epub 0.5.4. Publish the raw EPUB to a new path with
+
+```sh
+mdbook-plotters finalize-epub book/epub/Book.epub book/Book-publication.epub
+```
+
+The command fixes the known language/creator ID collision and adds MathML
+manifest properties. It preserves the input and refuses existing outputs.
+Validate the resulting publication with EPUBCheck and a reader. The finalizer
+is deliberately narrow and does not replace a full EPUB validator.
 
 For a chapter at `src/study/README.md` and data at
 `src/study/data/c2.json`, write
@@ -81,7 +112,8 @@ values and logical source name, so those remain public. Absolute paths,
 remote URLs and escaping symlinks are rejected.
 
 The asset directory is reserved for generated files. Each figure creates
-an SVG, a JSON projection and an .owner marker. mdBook copies all three
+an SVG, a JSON projection and an .owner marker. EPUB builds additionally
+create a PNG from the outlined SVG under an edition-specific stem. mdBook copies all three
 to the output book. The page links to the full-size SVG and JSON and
 includes a complete values table. Builds reuse matching owned files and
 retain older immutable versions. A failed build can leave an incomplete
@@ -113,8 +145,10 @@ inclusive integer coordinates. A positive integer `tick-step` controls tick
 spacing independently of the calculation. Explicit ranges permit at most
 512 ticks. Plot types are `scatter`, `line` and `line-points`. Reference lines,
 selections, variants, precision and supplied numeric tick labels are supported.
-The validated `png-scale` setting is reserved for later output. EPUB output
-remains outside the current HTML profile.
+EPUB uses a local PNG at `png-scale` times the measured SVG dimensions.
+The default scale is 2, with a supported range of 1–4. Images exceeding
+64,000,000 pixels fail before allocation. The vector limits remain 18,000,000
+pixels and 9000 total height.
 Fences introduced by a later mdBook include are outside this profile.
 To show a literal include in a code example, prefix the opening braces
 with a backslash to protect it from mdBook's links pass.

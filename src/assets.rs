@@ -64,23 +64,37 @@ pub(crate) struct Asset {
     pub stem: String,
     pub svg: Vec<u8>,
     pub data: Vec<u8>,
+    pub png: Option<Vec<u8>>,
 }
 
 impl Asset {
     fn marker(&self) -> Vec<u8> {
-        format!(
-            "mdbook-plotters-v1\n{}\n{}\n{}\n",
+        let mut marker = format!(
+            "mdbook-plotters-v2\n{}\n{}\n{}\n",
             self.stem,
             digest(&self.svg),
             digest(&self.data)
-        )
-        .into_bytes()
+        );
+        if let Some(png) = &self.png {
+            marker.push_str(&format!("{}\n", digest(png)));
+        }
+        marker.into_bytes()
     }
-    pub fn files(&self) -> [(PathBuf, &[u8]); 2] {
-        [
-            (self.dir.join(format!("{}.svg", self.stem)), &self.svg),
-            (self.dir.join(format!("{}.json", self.stem)), &self.data),
-        ]
+    pub fn files(&self) -> Vec<(PathBuf, &[u8])> {
+        let mut files = vec![
+            (
+                self.dir.join(format!("{}.svg", self.stem)),
+                self.svg.as_slice(),
+            ),
+            (
+                self.dir.join(format!("{}.json", self.stem)),
+                self.data.as_slice(),
+            ),
+        ];
+        if let Some(png) = &self.png {
+            files.push((self.dir.join(format!("{}.png", self.stem)), png.as_slice()));
+        }
+        files
     }
     pub fn validate(&self, root: &Path) -> Result<()> {
         let rel = self

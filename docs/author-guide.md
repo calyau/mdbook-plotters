@@ -8,7 +8,9 @@ cargo install --path . --locked
 bash scripts/stage-example.sh --example explanatory-figures --mdbook /path/to/mdbook
 ```
 
-The script stages a fresh copy and prints the HTML path. The checked-in
+The script stages a fresh copy and prints the HTML path. Add `--editions both`
+to build HTML and EPUB and run the explicit publication finalizer. This requires
+mdbook-epub 0.5.4 on PATH. The checked-in
 book leaves source writes disabled. Copy the example files from
 `examples/explanatory-figures/src/study/` to follow these lessons in a
 new book. Paths below are relative to the chapter source.
@@ -229,7 +231,8 @@ The catalogue accepts `font`, `font-file`, `width`, `panel-height`,
 and `point-radius`. Colours use `#RRGGBB`. Width is 480–2400 pixels and
 panel height is 300–1200 pixels. Text sizes are 8–48, line width is 1–12,
 point radius is 1–16, and `png-scale` is 1–4. PNG scale is validated for
-future output. Long labels can require a larger panel or a shorter label.
+EPUB output at that multiple of the measured SVG size. The default is 2.
+The scaled image is limited to 64,000,000 pixels. Long labels can require a larger panel or a shorter label.
 The reader retains the complete result when a callout moves below the plot.
 
 Only the selected style and font affect the figure identity. Changing a
@@ -250,3 +253,15 @@ x = "partial"
 y = "deviation_cents"
 ```
 ````
+
+## Publish an EPUB
+
+Enable both renderers and add the EPUB configuration shown in the README.
+Copy `docs/epub.css` to the book root as `plotters-epub.css`. After building,
+run `mdbook-plotters finalize-epub INPUT.epub NEW-OUTPUT.epub`. The input is
+preserved and the output must not exist. Validate the output with EPUBCheck
+and inspect it in a reader. The finalizer accepts local, unencrypted ZIP
+members using stored or deflated compression. Its input and total expanded
+members are each limited to 512 MiB. It repairs the known mdbook-epub
+language/creator collision and declares MathML on XHTML items that contain it.
+Other duplicate IDs or malformed inspected XML fail the operation.

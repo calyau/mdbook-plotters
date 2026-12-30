@@ -250,7 +250,7 @@ alt = "A connected path with a vertical middle edge."
 
 The interval belongs to the lower partial. The key panel uses the supplied
 nearest-key names. A repeated key and a crossing of the cutoff answer
-different questions. The downloadable data retains full precision.
+different questions. The EPUB values table also lists full-precision coordinates. In HTML, download the JSON for those coordinates.
 
 ## Start with supplied observations
 

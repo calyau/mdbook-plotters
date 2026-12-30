@@ -10,17 +10,33 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    Supports { renderer: String },
+    Supports {
+        renderer: String,
+    },
+    /// Publish an EPUB to a new file.
+    FinalizeEpub {
+        input: std::path::PathBuf,
+        output: std::path::PathBuf,
+    },
 }
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
     match cli.command {
         Some(Command::Supports { renderer }) => {
-            if renderer == "html" {
+            if matches!(renderer.as_str(), "html" | "epub") {
                 ExitCode::SUCCESS
             } else {
                 ExitCode::FAILURE
+            }
+        }
+        Some(Command::FinalizeEpub { input, output }) => {
+            match mdbook_plotters::finalize_epub(&input, &output) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(error) => {
+                    eprintln!("mdbook-plotters: {error:#}");
+                    ExitCode::FAILURE
+                }
             }
         }
         None => match mdbook_plotters::run(std::io::stdin().lock()) {

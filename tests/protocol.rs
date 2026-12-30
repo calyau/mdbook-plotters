@@ -273,7 +273,7 @@ fn rejects_symlink_escape_and_write_component() {
 
 #[test]
 fn probes_are_quiet_and_protocol_failure_is_empty() {
-    for (renderer, success) in [("html", true), ("epub", false)] {
+    for (renderer, success) in [("html", true), ("epub", true), ("pdf", false)] {
         let out = Command::new(env!("CARGO_BIN_EXE_mdbook-plotters"))
             .args(["supports", renderer])
             .output()

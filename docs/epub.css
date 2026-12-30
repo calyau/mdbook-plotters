@@ -1,0 +1,5 @@
+/* Keep figure values legible on narrow reader screens. */
+.plotters-figure img { max-width: 100%; height: auto; }
+.plotters-figure table { font-size: 0.82em; width: 100%; }
+.plotters-figure th { white-space: normal; }
+.plotters-figure td, .plotters-figure th { text-align: left; }
