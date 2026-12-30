@@ -860,3 +860,123 @@ label = "First slow sample {first}"
     assert!(!out.status.success());
     assert!(!bad.path().join("src/study/plots").exists());
 }
+
+#[test]
+fn large_headings_reserve_a_shared_measured_band() {
+    let root = setup();
+    fs::create_dir_all(root.path().join("theme")).unwrap();
+    fs::write(
+        root.path().join("theme/plots.toml"),
+        "[themes.large]\nheading-font-size = 48\n",
+    )
+    .unwrap();
+    let request = format!(
+        "theme = \"large\"\n{}",
+        SHARED
+            .replace("Intervals", "Plot")
+            .replace("Keys", "Keys g")
+    );
+    let (data, svg, _) = success(root.path(), &request);
+    let doc = roxmltree::Document::parse(&svg).unwrap();
+    let panels: Vec<_> = doc
+        .root_element()
+        .children()
+        .filter(|n| n.has_tag_name("svg"))
+        .collect();
+    assert_eq!(panels.len(), 2);
+    let mut tops = Vec::new();
+    for (i, (panel, title)) in panels.iter().zip(["Plot", "Keys g"]).enumerate() {
+        let heading = panel
+            .descendants()
+            .find(|n| n.attribute("data-text") == Some(title))
+            .unwrap();
+        let b = glyph_bounds(&svg[heading.range()]);
+        let plot = common::plot(&data, i);
+        assert!(b.top() >= 3., "{title} {b:?}");
+        assert!(
+            f64::from(b.bottom()) + 3. <= plot.1,
+            "{title} {b:?} {plot:?}"
+        );
+        assert!(f64::from(b.right()) < 1050.);
+        tops.push(plot.1);
+        let bounds = &data["panels"][i]["bounds"];
+        let [xl, xh, yl, yh]: [f64; 4] = std::array::from_fn(|j| bounds[j].as_f64().unwrap());
+        let marks: Vec<_> = panel
+            .descendants()
+            .filter(|n| n.has_tag_name("circle") && n.attribute("fill") != Some("none"))
+            .collect();
+        let points = data["panels"][i]["points"].as_array().unwrap();
+        assert_eq!(marks.len(), points.len());
+        for (mark, point) in marks.iter().zip(points) {
+            let (x, y) = xy(point);
+            let cx: f64 = mark.attribute("cx").unwrap().parse().unwrap();
+            let cy: f64 = mark.attribute("cy").unwrap().parse().unwrap();
+            assert!((cx - (plot.0 + (x - xl) / (xh - xl) * plot.2)).abs() < 1.);
+            assert!((cy - (plot.1 + plot.3 - (y - yl) / (yh - yl) * plot.3)).abs() < 1.);
+        }
+        let origin = &data["layout"][i]["heading_origin"];
+        assert!((f64::from(b.bottom()) - origin[1].as_f64().unwrap()).abs() < 10.);
+    }
+    assert_eq!(tops[0], tops[1]);
+    assert!(tops[0] > 28.);
+    let bad = setup();
+    let out = run(bad.path(), &SHARED.replace("Intervals", &"W".repeat(500)));
+    assert!(!out.status.success());
+    assert!(!bad.path().join("src/study/plots").exists());
+}
+
+#[test]
+fn callout_boxes_enclose_actual_glyph_ink_with_padding() {
+    let bytes = include_bytes!("../src/fonts/LatinModernMath-Regular.otf");
+    let face = ttf_parser::Face::parse(bytes, 0).unwrap();
+    let overhang = (0x21..0x3000)
+        .filter_map(char::from_u32)
+        .find(|c| {
+            !c.is_control()
+                && !c.is_whitespace()
+                && !matches!(c, '{' | '}' | '"' | '\\')
+                && face
+                    .glyph_index(*c)
+                    .and_then(|g| face.glyph_bounding_box(g))
+                    .is_some_and(|b| b.x_min < 0)
+        })
+        .unwrap();
+    for label in [
+        "Value {first} √".to_owned(),
+        format!("{overhang} Value {{first}} √"),
+    ] {
+        let root = setup();
+        let request = SHARED.replace("{first} and {next:partial}: {result:interval}", &label);
+        let (data, svg, _) = success(root.path(), &request);
+        let r = &data["layout"][0]["callouts"][0]["rect"];
+        assert!(!r.is_null(), "{label}");
+        let (x, y, w, h) = (
+            r["x"].as_f64().unwrap(),
+            r["y"].as_f64().unwrap(),
+            r["w"].as_f64().unwrap(),
+            r["h"].as_f64().unwrap(),
+        );
+        let doc = roxmltree::Document::parse(&svg).unwrap();
+        let panel = doc
+            .root_element()
+            .children()
+            .find(|n| n.has_tag_name("svg"))
+            .unwrap();
+        let group = panel
+            .descendants()
+            .find(|n| n.attribute("class") == Some("callout"))
+            .unwrap();
+        let text = group
+            .descendants()
+            .find(|n| n.attribute("data-text").is_some())
+            .unwrap();
+        let b = glyph_bounds(&svg[text.range()]);
+        assert!(
+            f64::from(b.left()) >= x + 3.
+                && f64::from(b.top()) >= y + 3.
+                && f64::from(b.right()) <= x + w - 3.
+                && f64::from(b.bottom()) <= y + h - 3.,
+            "{label} {b:?} {r}"
+        );
+    }
+}

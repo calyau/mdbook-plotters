@@ -208,8 +208,8 @@ fn render(f: &Figure, style: &style::Style, layout: &[layout::PanelLayout]) -> R
             .replacen("<svg ", &format!("<svg x=\"0\" y=\"{}\" ", y), 1);
         let heading = format!(
             "<text x=\"{}\" y=\"{}\" font-family=\"{}\" font-size=\"{}\" fill=\"rgb({},{},{})\">{}</text>",
-            style.margin,
-            style.margin.saturating_sub(7),
+            geometry.heading_origin.0,
+            geometry.heading_origin.1,
             escape(&style.font),
             style.heading_font_size,
             style.ink[0],

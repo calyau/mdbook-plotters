@@ -178,6 +178,7 @@ impl Panel {
             };
             let mut chart = ChartBuilder::on(&root)
                 .margin(style.margin)
+                .margin_top(layout.plot.y as u32)
                 .margin_right(style.right_margin)
                 .x_label_area_size(style.x_label_area)
                 .y_label_area_size(layout.y_label_area)
@@ -369,9 +370,11 @@ impl Panel {
         }
         for callout in &layout.callouts {
             let label = &self.annotations[callout.annotation].label;
-            if let (Some(r), Some((a, b))) = (callout.rect, callout.leader) {
+            if let (Some(r), Some((a, b)), Some(origin)) =
+                (callout.rect, callout.leader, callout.text_origin)
+            {
                 overlay.push_str(&format!("<g class=\"callout\"><path d=\"M{} {}L{} {}\" stroke=\"{ink}\" fill=\"none\"/><rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"3\" fill=\"{background}\" stroke=\"{ink}\"/><text x=\"{}\" y=\"{}\" font-size=\"{}\" fill=\"{ink}\">{}</text></g>",
-                    a.0,a.1,b.0,b.1,r.x,r.y,r.w,r.h,r.x+7.,r.y+20.,crate::layout::CALLOUT_SIZE,crate::escape(label)));
+                    a.0,a.1,b.0,b.1,r.x,r.y,r.w,r.h,origin.0,origin.1,crate::layout::CALLOUT_SIZE,crate::escape(label)));
             } else if let Some(note) = &callout.note {
                 overlay.push_str(&format!(
                     "<text x=\"{}\" y=\"{}\" font-size=\"{}\" fill=\"{ink}\">{}</text>",

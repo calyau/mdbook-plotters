@@ -66,6 +66,7 @@ pub(crate) struct Callout {
     pub annotation: usize,
     pub anchor: (f64, f64),
     pub rect: Option<Rect>,
+    pub text_origin: Option<(f64, f64)>,
     pub leader: Option<((f64, f64), (f64, f64))>,
     pub key: usize,
     pub note: Option<String>,
@@ -73,6 +74,7 @@ pub(crate) struct Callout {
 #[derive(Clone, Serialize)]
 pub(crate) struct PanelLayout {
     pub plot: Rect,
+    pub heading_origin: (f64, f64),
     pub y_label_area: u32,
     pub height: u32,
     pub y_ticks: Vec<(f64, String)>,
@@ -114,7 +116,23 @@ pub(crate) fn measure(panels: &[Panel], style: &Style) -> Result<Vec<PanelLayout
     }
     let x = f64::from(style.margin + left);
     let right = f64::from(style.width - style.right_margin - 1);
-    let top = f64::from(style.margin);
+    // Use a common title band so all panels retain the same X mapping.
+    let heading_ink = panels
+        .iter()
+        .map(|p| {
+            style
+                .face
+                .ink_bounds(&p.title, f64::from(style.heading_font_size), "start")
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let heading_baseline = heading_ink
+        .iter()
+        .fold(f64::from(style.margin.saturating_sub(7)), |y, ink| {
+            y.max(4. - ink[1])
+        });
+    let top = heading_ink.iter().fold(f64::from(style.margin), |y, ink| {
+        y.max((heading_baseline + ink[3].max(0.) + 4.).ceil())
+    });
     let bottom = f64::from(style.height - style.margin - style.x_label_area - 1);
     let plot = Rect {
         x,
@@ -127,7 +145,7 @@ pub(crate) fn measure(panels: &[Panel], style: &Style) -> Result<Vec<PanelLayout
         "theme leaves insufficient plot space"
     );
     let mut result = Vec::new();
-    for (p, y_ticks) in panels.iter().zip(ticks_by_panel) {
+    for ((p, y_ticks), title_ink) in panels.iter().zip(ticks_by_panel).zip(heading_ink) {
         ensure!(
             style.face.width(&p.title, style.heading_font_size)?
                 <= f64::from(style.width - 2 * style.margin),
@@ -203,8 +221,13 @@ pub(crate) fn measure(panels: &[Panel], style: &Style) -> Result<Vec<PanelLayout
                 .map(|&v| pixel(plot, p.bounds, v))
                 .collect();
             let anchor = anchors[0];
-            let w = style.face.width(&a.label, NOTE_SIZE)? + 14.;
-            let h = f64::from(NOTE_SIZE) + 10.;
+            let ink = style
+                .face
+                .ink_bounds(&a.label, f64::from(NOTE_SIZE), "start")?;
+            let origin_x = 7. - ink[0].min(0.);
+            let baseline = 20.0_f64.max(4. - ink[1]);
+            let w = (style.face.width(&a.label, NOTE_SIZE)? + 14.).max(origin_x + ink[2] + 4.);
+            let h = 26.0_f64.max(baseline + ink[3] + 4.);
             let mut found = None;
             // Prefer nearby placements, in a stable order, with increasing distance.
             for distance in [GAP + 6., GAP + 22., GAP + 44., GAP + 72.] {
@@ -286,6 +309,7 @@ pub(crate) fn measure(panels: &[Panel], style: &Style) -> Result<Vec<PanelLayout
                     annotation: i,
                     anchor,
                     rect: Some(rect),
+                    text_origin: Some((rect.x + origin_x, rect.y + baseline)),
                     leader: Some(leader),
                     key: i + 1,
                     note: None,
@@ -308,6 +332,7 @@ pub(crate) fn measure(panels: &[Panel], style: &Style) -> Result<Vec<PanelLayout
                     annotation: i,
                     anchor,
                     rect: None,
+                    text_origin: None,
                     leader: None,
                     key: i + 1,
                     note: Some(note),
@@ -327,6 +352,10 @@ pub(crate) fn measure(panels: &[Panel], style: &Style) -> Result<Vec<PanelLayout
             .ok_or_else(|| anyhow::anyhow!("panel height overflow"))?;
         result.push(PanelLayout {
             plot,
+            heading_origin: (
+                f64::from(style.margin) - title_ink[0].min(0.),
+                heading_baseline,
+            ),
             y_label_area: left,
             height,
             y_ticks: fitting,
