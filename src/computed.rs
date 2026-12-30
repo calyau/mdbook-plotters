@@ -143,9 +143,15 @@ pub(crate) fn project(
             base,
             allowed,
         };
-        let run = document
-            .evaluate(&mut resolver, &[])
-            .context("evaluate calculation document")?;
+        // The public schema distinguishes generated domains from external data.
+        // Parsing has already validated that exactly one input is present.
+        let schema: toml::Value = toml::from_str(&text).context("inspect document input")?;
+        let run = if schema.get("domain").is_some() {
+            document.evaluate_generated(&[])
+        } else {
+            document.evaluate(&mut resolver, &[])
+        }
+        .context("evaluate calculation document")?;
         let publication = run.publication();
         for (i, p) in r.panels()?.iter().enumerate() {
             let project_panel = || -> Result<Panel> {
