@@ -1,6 +1,6 @@
 # Scientific figures in mdBook
 
-**Project 01 · v1.6 · Arc 02 closed locally · 30 December 2026**
+**Project 01 · v1.7 · Arc 03 active · 30 December 2026**
 
 | Field | Value |
 |---|---|
@@ -189,3 +189,10 @@ P2/P7/P10 are done locally. The HTML share of P8 is accepted with attributed act
 The authorized endpoint is clean local source/planning commits with complete independent verification and retrospectives. Protected main remains d1d0d907200f74390d64b81d0e91014fc6ac0605. No new push, merge, release, publication or sibling mutation followed the Arc 02 assignment.
 
 - v1.6 · 2026-12-30 · Arc 02 closed locally after fresh independent composition. P2/P7/P10 and the assigned HTML share of P8 are reconciled, with all publication and project gates preserved.
+
+
+## Arc 03 Autonomous Mode authority
+
+Duncan requested “Fantastic!! :-D Okay, let's merge Arc 02 to main, push main and planning, and then dive into Arc 03 in Autonomous Mode, same models and settings as Arc 02, all the way through without pausing unless we hit issues :-)”. Root completed the authorized merge and pushes, with clean main 86db201c8dedf670dd8c0c7b634421659ae1e2f6 and planning 10c10e41b16512f3ef481e2416083318ae3407ea. This supersedes earlier historical main and unopened-Arc-03 status. CDC /root/cdc03 created feature/reproducible-publication. The [Arc 03 plan](arc03-reproducible-publication/arc-plan.md) records two usable increments, exact carried-forward OpenAI model/settings, direct ownership handoffs, independent slice and fresh composition gates and all publication obligations. Endpoint is LOCAL Arc 03 closure with commits, retrospectives and project bubble-up. No further push, merge, release, sibling mutation, main edit or project acceptance is authorized. P5 remains independent project reproduction and Duncan's explicit acceptance.
+
+- v1.7 · 2026-12-30 · Opened Arc 03 after authorized Arc 02 integration and push. Retained all publication/edition, real sibling and helper obligations and the separate project gate.
