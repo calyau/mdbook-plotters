@@ -34,8 +34,22 @@ impl std::error::Error for ResolveError {
 
 struct Resolver<'a> {
     root: &'a Path,
+    source_root: &'a Path,
     base: PathBuf,
     allowed: &'a [PathBuf],
+}
+
+// Publication names are logical identities only. Physical reads always use
+// read_source and its independently checked book-local paths.
+fn publication_name(root: &Path, source_root: &Path, book_name: &str) -> Result<String> {
+    let physical = root.join(book_name);
+    if let Ok(relative) = physical.strip_prefix(source_root) {
+        return Ok(relative
+            .to_str()
+            .context("publication name must be UTF-8")?
+            .replace('\\', "/"));
+    }
+    Ok(format!("book-root://{book_name}"))
 }
 
 impl DataResolver for Resolver<'_> {
@@ -49,8 +63,19 @@ impl DataResolver for Resolver<'_> {
             self.allowed,
         )
         .map_err(ResolveError)?;
-        InputSource::new(&name, "document-data-v1", "json", &bytes)
-            .map_err(|e| ResolveError(e.into()))
+        let physical = self.root.join(&name);
+        let (id, version) = match physical.strip_prefix(self.source_root) {
+            Ok(relative) => (
+                relative
+                    .to_str()
+                    .context("input name must be UTF-8")
+                    .map_err(ResolveError)?
+                    .replace('\\', "/"),
+                "unversioned",
+            ),
+            Err(_) => (name, "document-data-v1"),
+        };
+        InputSource::new(&id, version, "json", &bytes).map_err(|e| ResolveError(e.into()))
     }
 }
 
@@ -59,6 +84,7 @@ pub(crate) type Variants = HashMap<String, HashMap<String, f64>>;
 #[derive(Clone, Copy)]
 pub(crate) struct ProjectContext<'a> {
     pub root: &'a Path,
+    pub source_root: &'a Path,
     pub chapter_dir: &'a Path,
     pub virtual_name: &'a str,
     pub allowed: &'a [PathBuf],
@@ -70,6 +96,7 @@ pub(crate) struct ProjectContext<'a> {
 pub(crate) fn project(r: &Request, context: &ProjectContext<'_>) -> Result<Figure> {
     let ProjectContext {
         root,
+        source_root,
         chapter_dir,
         virtual_name,
         allowed,
@@ -122,7 +149,7 @@ pub(crate) fn project(r: &Request, context: &ProjectContext<'_>) -> Result<Figur
         }
         (logical, digest(&bytes), None)
     } else {
-        let (logical, text, base) = if let Some(file) = &r.calculation {
+        let (logical, publication_location, text, base) = if let Some(file) = &r.calculation {
             let (logical, bytes) = read_source(root, chapter_dir, file, allowed)
                 .with_context(|| format!("calculation {file}"))?;
             let base = root
@@ -130,19 +157,25 @@ pub(crate) fn project(r: &Request, context: &ProjectContext<'_>) -> Result<Figur
                 .parent()
                 .context("document directory")?
                 .to_path_buf();
+            let publication_location = publication_name(root, source_root, &logical)?;
             (
                 logical,
+                publication_location,
                 String::from_utf8(bytes).context("document must be UTF-8")?,
                 base,
             )
         } else {
             (
                 virtual_name.to_owned(),
+                format!(
+                    "inline://{}",
+                    publication_name(root, source_root, virtual_name)?
+                ),
                 r.inline.clone().context("missing inline document")?,
                 chapter_dir.to_path_buf(),
             )
         };
-        let document = Document::parse(&logical, &text).map_err(|error| {
+        let document = Document::parse(&publication_location, &text).map_err(|error| {
             let offset = match &error {
                 mathscribe::DocumentError::Expression { span, .. } => Some(span.start),
                 mathscribe::DocumentError::Schema(_) => toml::from_str::<toml::Value>(&text)
@@ -167,6 +200,7 @@ pub(crate) fn project(r: &Request, context: &ProjectContext<'_>) -> Result<Figur
         })?;
         let mut resolver = Resolver {
             root,
+            source_root,
             base,
             allowed,
         };

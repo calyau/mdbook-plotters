@@ -1,0 +1,32 @@
+# Proposed Mathscribe document. Interpret source relative to this file.
+schema = 1
+id = "harmonics"
+
+[data]
+source = "../data/c2.json"
+records = "series"
+order-by = "partial"
+step = 1
+
+[parameters]
+threshold = 100
+
+[symbols]
+partial = "n"
+frequency_hz = "f"
+"midi.number" = "m"
+threshold = "τ"
+interval = "I"
+
+[derive.interval]
+expression = "1200 * log2(next(frequency_hz) / frequency_hz)"
+description = "Interval to the next partial"
+unit = "cents"
+
+[select.first-below]
+first = "interval < threshold"
+symbol = "n_s"
+
+[select.first-repeated-key]
+first = "midi.number == next(midi.number)"
+symbol = "n_r"

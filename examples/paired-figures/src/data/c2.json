@@ -1,0 +1,646 @@
+{
+  "metadata": {
+    "schema_version": 1,
+    "fundamental": {
+      "name": "C",
+      "octave": 2,
+      "frequency_hz": 65.40639132514966
+    },
+    "tuning": {
+      "reference_note": "A4",
+      "reference_frequency_hz": 440.0,
+      "temperament": "12-edo"
+    },
+    "max_partial": 33,
+    "midi_included": true
+  },
+  "series": [
+    {
+      "partial": 1,
+      "frequency_hz": 65.40639132514966,
+      "reduced_ratio": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "note": {
+        "name": "C",
+        "octave": 2,
+        "frequency_hz": 65.40639132514966
+      },
+      "midi": {
+        "number": 36,
+        "name": "C2",
+        "deviation_cents": 0.0
+      },
+      "deviation_cents": 0.0
+    },
+    {
+      "partial": 2,
+      "frequency_hz": 130.8127826502993,
+      "reduced_ratio": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "note": {
+        "name": "C",
+        "octave": 3,
+        "frequency_hz": 130.8127826502993
+      },
+      "midi": {
+        "number": 48,
+        "name": "C3",
+        "deviation_cents": 0.0
+      },
+      "deviation_cents": 0.0
+    },
+    {
+      "partial": 3,
+      "frequency_hz": 196.21917397544897,
+      "reduced_ratio": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "note": {
+        "name": "G",
+        "octave": 3,
+        "frequency_hz": 195.99771799087463
+      },
+      "midi": {
+        "number": 55,
+        "name": "G3",
+        "deviation_cents": 1.9550008653874609
+      },
+      "deviation_cents": 1.9550008653874609
+    },
+    {
+      "partial": 4,
+      "frequency_hz": 261.6255653005986,
+      "reduced_ratio": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "note": {
+        "name": "C",
+        "octave": 4,
+        "frequency_hz": 261.6255653005986
+      },
+      "midi": {
+        "number": 60,
+        "name": "C4",
+        "deviation_cents": 0.0
+      },
+      "deviation_cents": 0.0
+    },
+    {
+      "partial": 5,
+      "frequency_hz": 327.0319566257483,
+      "reduced_ratio": {
+        "numerator": 5,
+        "denominator": 4
+      },
+      "note": {
+        "name": "E",
+        "octave": 4,
+        "frequency_hz": 329.6275569128699
+      },
+      "midi": {
+        "number": 64,
+        "name": "E4",
+        "deviation_cents": -13.686286135165055
+      },
+      "deviation_cents": -13.686286135165055
+    },
+    {
+      "partial": 6,
+      "frequency_hz": 392.43834795089793,
+      "reduced_ratio": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "note": {
+        "name": "G",
+        "octave": 4,
+        "frequency_hz": 391.99543598174927
+      },
+      "midi": {
+        "number": 67,
+        "name": "G4",
+        "deviation_cents": 1.9550008653874609
+      },
+      "deviation_cents": 1.9550008653874609
+    },
+    {
+      "partial": 7,
+      "frequency_hz": 457.84473927604756,
+      "reduced_ratio": {
+        "numerator": 7,
+        "denominator": 4
+      },
+      "note": {
+        "name": "A♯",
+        "octave": 4,
+        "frequency_hz": 466.1637615180899
+      },
+      "midi": {
+        "number": 70,
+        "name": "A♯4",
+        "deviation_cents": -31.174093530875297
+      },
+      "deviation_cents": -31.174093530875297
+    },
+    {
+      "partial": 8,
+      "frequency_hz": 523.2511306011972,
+      "reduced_ratio": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "note": {
+        "name": "C",
+        "octave": 5,
+        "frequency_hz": 523.2511306011972
+      },
+      "midi": {
+        "number": 72,
+        "name": "C5",
+        "deviation_cents": 0.0
+      },
+      "deviation_cents": 0.0
+    },
+    {
+      "partial": 9,
+      "frequency_hz": 588.6575219263469,
+      "reduced_ratio": {
+        "numerator": 9,
+        "denominator": 8
+      },
+      "note": {
+        "name": "D",
+        "octave": 5,
+        "frequency_hz": 587.3295358348151
+      },
+      "midi": {
+        "number": 74,
+        "name": "D5",
+        "deviation_cents": 3.910001730774766
+      },
+      "deviation_cents": 3.910001730774766
+    },
+    {
+      "partial": 10,
+      "frequency_hz": 654.0639132514966,
+      "reduced_ratio": {
+        "numerator": 5,
+        "denominator": 4
+      },
+      "note": {
+        "name": "E",
+        "octave": 5,
+        "frequency_hz": 659.2551138257398
+      },
+      "midi": {
+        "number": 76,
+        "name": "E5",
+        "deviation_cents": -13.686286135165055
+      },
+      "deviation_cents": -13.686286135165055
+    },
+    {
+      "partial": 11,
+      "frequency_hz": 719.4703045766462,
+      "reduced_ratio": {
+        "numerator": 11,
+        "denominator": 8
+      },
+      "note": {
+        "name": "F♯",
+        "octave": 5,
+        "frequency_hz": 739.9888454232688
+      },
+      "midi": {
+        "number": 78,
+        "name": "F♯5",
+        "deviation_cents": -48.68205763524344
+      },
+      "deviation_cents": -48.68205763524344
+    },
+    {
+      "partial": 12,
+      "frequency_hz": 784.8766959017959,
+      "reduced_ratio": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "note": {
+        "name": "G",
+        "octave": 5,
+        "frequency_hz": 783.9908719634985
+      },
+      "midi": {
+        "number": 79,
+        "name": "G5",
+        "deviation_cents": 1.9550008653874609
+      },
+      "deviation_cents": 1.9550008653874609
+    },
+    {
+      "partial": 13,
+      "frequency_hz": 850.2830872269456,
+      "reduced_ratio": {
+        "numerator": 13,
+        "denominator": 8
+      },
+      "note": {
+        "name": "G♯",
+        "octave": 5,
+        "frequency_hz": 830.6093951598903
+      },
+      "midi": {
+        "number": 80,
+        "name": "G♯5",
+        "deviation_cents": 40.52766176931062
+      },
+      "deviation_cents": 40.52766176931062
+    },
+    {
+      "partial": 14,
+      "frequency_hz": 915.6894785520951,
+      "reduced_ratio": {
+        "numerator": 7,
+        "denominator": 4
+      },
+      "note": {
+        "name": "A♯",
+        "octave": 5,
+        "frequency_hz": 932.3275230361799
+      },
+      "midi": {
+        "number": 82,
+        "name": "A♯5",
+        "deviation_cents": -31.174093530875297
+      },
+      "deviation_cents": -31.174093530875297
+    },
+    {
+      "partial": 15,
+      "frequency_hz": 981.0958698772448,
+      "reduced_ratio": {
+        "numerator": 15,
+        "denominator": 8
+      },
+      "note": {
+        "name": "B",
+        "octave": 5,
+        "frequency_hz": 987.7666025122483
+      },
+      "midi": {
+        "number": 83,
+        "name": "B5",
+        "deviation_cents": -11.731285269777947
+      },
+      "deviation_cents": -11.731285269777947
+    },
+    {
+      "partial": 16,
+      "frequency_hz": 1046.5022612023945,
+      "reduced_ratio": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "note": {
+        "name": "C",
+        "octave": 6,
+        "frequency_hz": 1046.5022612023945
+      },
+      "midi": {
+        "number": 84,
+        "name": "C6",
+        "deviation_cents": 0.0
+      },
+      "deviation_cents": 0.0
+    },
+    {
+      "partial": 17,
+      "frequency_hz": 1111.908652527544,
+      "reduced_ratio": {
+        "numerator": 17,
+        "denominator": 16
+      },
+      "note": {
+        "name": "C♯",
+        "octave": 6,
+        "frequency_hz": 1108.7305239074883
+      },
+      "midi": {
+        "number": 85,
+        "name": "C♯6",
+        "deviation_cents": 4.955409500407208
+      },
+      "deviation_cents": 4.955409500407208
+    },
+    {
+      "partial": 18,
+      "frequency_hz": 1177.3150438526939,
+      "reduced_ratio": {
+        "numerator": 9,
+        "denominator": 8
+      },
+      "note": {
+        "name": "D",
+        "octave": 6,
+        "frequency_hz": 1174.6590716696303
+      },
+      "midi": {
+        "number": 86,
+        "name": "D6",
+        "deviation_cents": 3.910001730774766
+      },
+      "deviation_cents": 3.910001730774766
+    },
+    {
+      "partial": 19,
+      "frequency_hz": 1242.7214351778434,
+      "reduced_ratio": {
+        "numerator": 19,
+        "denominator": 16
+      },
+      "note": {
+        "name": "D♯",
+        "octave": 6,
+        "frequency_hz": 1244.5079348883237
+      },
+      "midi": {
+        "number": 87,
+        "name": "D♯6",
+        "deviation_cents": -2.4869838676975866
+      },
+      "deviation_cents": -2.4869838676975866
+    },
+    {
+      "partial": 20,
+      "frequency_hz": 1308.1278265029932,
+      "reduced_ratio": {
+        "numerator": 5,
+        "denominator": 4
+      },
+      "note": {
+        "name": "E",
+        "octave": 6,
+        "frequency_hz": 1318.5102276514797
+      },
+      "midi": {
+        "number": 88,
+        "name": "E6",
+        "deviation_cents": -13.686286135165055
+      },
+      "deviation_cents": -13.686286135165055
+    },
+    {
+      "partial": 21,
+      "frequency_hz": 1373.5342178281428,
+      "reduced_ratio": {
+        "numerator": 21,
+        "denominator": 16
+      },
+      "note": {
+        "name": "F",
+        "octave": 6,
+        "frequency_hz": 1396.9129257320155
+      },
+      "midi": {
+        "number": 89,
+        "name": "F6",
+        "deviation_cents": -29.21909266548769
+      },
+      "deviation_cents": -29.21909266548769
+    },
+    {
+      "partial": 22,
+      "frequency_hz": 1438.9406091532924,
+      "reduced_ratio": {
+        "numerator": 11,
+        "denominator": 8
+      },
+      "note": {
+        "name": "F♯",
+        "octave": 6,
+        "frequency_hz": 1479.9776908465376
+      },
+      "midi": {
+        "number": 90,
+        "name": "F♯6",
+        "deviation_cents": -48.68205763524344
+      },
+      "deviation_cents": -48.68205763524344
+    },
+    {
+      "partial": 23,
+      "frequency_hz": 1504.3470004784422,
+      "reduced_ratio": {
+        "numerator": 23,
+        "denominator": 16
+      },
+      "note": {
+        "name": "F♯",
+        "octave": 6,
+        "frequency_hz": 1479.9776908465376
+      },
+      "midi": {
+        "number": 90,
+        "name": "F♯6",
+        "deviation_cents": 28.274347268415465
+      },
+      "deviation_cents": 28.274347268415465
+    },
+    {
+      "partial": 24,
+      "frequency_hz": 1569.7533918035917,
+      "reduced_ratio": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "note": {
+        "name": "G",
+        "octave": 6,
+        "frequency_hz": 1567.981743926997
+      },
+      "midi": {
+        "number": 91,
+        "name": "G6",
+        "deviation_cents": 1.9550008653874609
+      },
+      "deviation_cents": 1.9550008653874609
+    },
+    {
+      "partial": 25,
+      "frequency_hz": 1635.1597831287413,
+      "reduced_ratio": {
+        "numerator": 25,
+        "denominator": 16
+      },
+      "note": {
+        "name": "G♯",
+        "octave": 6,
+        "frequency_hz": 1661.2187903197805
+      },
+      "midi": {
+        "number": 92,
+        "name": "G♯6",
+        "deviation_cents": -27.372572270330487
+      },
+      "deviation_cents": -27.372572270330487
+    },
+    {
+      "partial": 26,
+      "frequency_hz": 1700.566174453891,
+      "reduced_ratio": {
+        "numerator": 13,
+        "denominator": 8
+      },
+      "note": {
+        "name": "G♯",
+        "octave": 6,
+        "frequency_hz": 1661.2187903197805
+      },
+      "midi": {
+        "number": 92,
+        "name": "G♯6",
+        "deviation_cents": 40.52766176931062
+      },
+      "deviation_cents": 40.52766176931062
+    },
+    {
+      "partial": 27,
+      "frequency_hz": 1765.9725657790407,
+      "reduced_ratio": {
+        "numerator": 27,
+        "denominator": 16
+      },
+      "note": {
+        "name": "A",
+        "octave": 6,
+        "frequency_hz": 1760.0
+      },
+      "midi": {
+        "number": 93,
+        "name": "A6",
+        "deviation_cents": 5.8650025961621495
+      },
+      "deviation_cents": 5.8650025961621495
+    },
+    {
+      "partial": 28,
+      "frequency_hz": 1831.3789571041902,
+      "reduced_ratio": {
+        "numerator": 7,
+        "denominator": 4
+      },
+      "note": {
+        "name": "A♯",
+        "octave": 6,
+        "frequency_hz": 1864.6550460723597
+      },
+      "midi": {
+        "number": 94,
+        "name": "A♯6",
+        "deviation_cents": -31.174093530875297
+      },
+      "deviation_cents": -31.174093530875297
+    },
+    {
+      "partial": 29,
+      "frequency_hz": 1896.78534842934,
+      "reduced_ratio": {
+        "numerator": 29,
+        "denominator": 16
+      },
+      "note": {
+        "name": "A♯",
+        "octave": 6,
+        "frequency_hz": 1864.6550460723597
+      },
+      "midi": {
+        "number": 94,
+        "name": "A♯6",
+        "deviation_cents": 29.577194153086452
+      },
+      "deviation_cents": 29.577194153086452
+    },
+    {
+      "partial": 30,
+      "frequency_hz": 1962.1917397544896,
+      "reduced_ratio": {
+        "numerator": 15,
+        "denominator": 8
+      },
+      "note": {
+        "name": "B",
+        "octave": 6,
+        "frequency_hz": 1975.533205024496
+      },
+      "midi": {
+        "number": 95,
+        "name": "B6",
+        "deviation_cents": -11.731285269777548
+      },
+      "deviation_cents": -11.731285269777548
+    },
+    {
+      "partial": 31,
+      "frequency_hz": 2027.5981310796394,
+      "reduced_ratio": {
+        "numerator": 31,
+        "denominator": 16
+      },
+      "note": {
+        "name": "B",
+        "octave": 6,
+        "frequency_hz": 1975.533205024496
+      },
+      "midi": {
+        "number": 95,
+        "name": "B6",
+        "deviation_cents": 45.03557246425059
+      },
+      "deviation_cents": 45.03557246425059
+    },
+    {
+      "partial": 32,
+      "frequency_hz": 2093.004522404789,
+      "reduced_ratio": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "note": {
+        "name": "C",
+        "octave": 7,
+        "frequency_hz": 2093.004522404789
+      },
+      "midi": {
+        "number": 96,
+        "name": "C7",
+        "deviation_cents": 0.0
+      },
+      "deviation_cents": 0.0
+    },
+    {
+      "partial": 33,
+      "frequency_hz": 2158.410913729939,
+      "reduced_ratio": {
+        "numerator": 33,
+        "denominator": 32
+      },
+      "note": {
+        "name": "C♯",
+        "octave": 7,
+        "frequency_hz": 2217.4610478149766
+      },
+      "midi": {
+        "number": 97,
+        "name": "C♯7",
+        "deviation_cents": -46.727056769855714
+      },
+      "deviation_cents": -46.727056769855714
+    }
+  ]
+}

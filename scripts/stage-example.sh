@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-usage() { echo "Usage: bash scripts/stage-example.sh [--example raw-scatter|explanatory-figures] [--mdbook PATH] [--editions html|both] [--output NEW_DIRECTORY]" >&2; }
+usage() { echo "Usage: bash scripts/stage-example.sh [--example raw-scatter|explanatory-figures|paired-figures] [--mdbook PATH] [--editions html|both] [--output NEW_DIRECTORY]" >&2; }
 example=raw-scatter
 editions=html
 host=mdbook
@@ -15,13 +15,21 @@ while (($#)); do
   esac
 done
 case "$example" in
-  raw-scatter|explanatory-figures) ;;
+  raw-scatter|explanatory-figures|paired-figures) ;;
   *) usage; exit 2 ;;
 esac
 case "$editions" in
   html|both) ;;
   *) usage; exit 2 ;;
 esac
+if [[ "$example" == paired-figures ]]; then
+  command -v mdbook-mathscribe >/dev/null || { echo "paired-figures requires mdbook-mathscribe on PATH" >&2; exit 1; }
+  if [[ "$editions" == both ]]; then
+    mdbook-mathscribe supports epub >/dev/null 2>&1 || { echo "paired EPUB requires an EPUB-capable mdbook-mathscribe" >&2; exit 1; }
+  else
+    mdbook-mathscribe supports html >/dev/null 2>&1 || { echo "paired HTML requires an HTML-capable mdbook-mathscribe" >&2; exit 1; }
+  fi
+fi
 repo=$(cd "$(dirname "$0")/.." && pwd)
 if [[ -z "$output" ]]; then
   output=$(mktemp -d "${TMPDIR:-/tmp}/plotters-study.XXXXXX")
@@ -33,7 +41,7 @@ output=$(cd "$output" && pwd)
 cp -R "$repo/examples/$example/." "$output/"
 # The example may be read-only. Grant owner write access only to the
 # newly staged directories where configuration and generated files go.
-find "$output" -type d -exec chmod u+w {} +
+find "$output" \( -type d -o -type f \) -exec chmod u+w {} +
 sed 's/allow-source-writes = false/allow-source-writes = true/' "$output/book.toml" > "$output/book.toml.tmp"
 mv "$output/book.toml.tmp" "$output/book.toml"
 if [[ "$editions" == both ]]; then
@@ -48,6 +56,7 @@ if [[ "$editions" == both ]]; then
   case "$example" in
     raw-scatter) title="Scatter studies" ;;
     explanatory-figures) title="Scientific figures" ;;
+    paired-figures) title="Paired figures" ;;
   esac
   raw="$output/book/epub/$title.epub"
   publication="$output/book/$title publication.epub"

@@ -1,19 +1,201 @@
 # Author guide
 
-Install the preprocessor and configure the book as shown in the
-[README](../README.md). From the source checkout, run
+## Provision and install
 
-```sh
-cargo install --path . --locked
-bash scripts/stage-example.sh --example explanatory-figures --mdbook /path/to/mdbook
+Use Rust 1.95.0 for this plugin. Install mdBook 0.5.4 and mdbook-epub
+0.5.4 and put both on PATH. The Fermata tools used for the examples are
+available at /Users/oubiwann/lab/music-comp/mdbook-fermata/.tools/bin on
+the development machine. The default mdBook 0.4.52 has a different protocol.
+The published mdbook-epub 0.5.4 manifest requires Rust 1.96 to build.
+Provision the renderer with a compatible toolchain and cache its locked
+dependencies while network access is available. For the paired book also
+install mdbook-mathscribe with HTML support, or with EPUB support for both
+editions. Check the actual executable with supports; locally accepted sibling
+pins 46a5f80 and 5536654 provide the HTML and EPUB capabilities respectively.
+Their common 0.1 version alone does not distinguish these capabilities.
+
+To provision the host tools while network access is available, use a
+compatible installed toolchain and a separate prefix. The commands below
+also populate Cargo's dependency cache. Subsequent builds can run offline.
+
+~~~sh
+WORK=$(mktemp -d)
+cargo +1.96.0 install --locked --version 0.5.4 mdbook --root "$WORK/tools"
+cargo +1.96.0 install --locked --version 0.5.4 mdbook-epub --root "$WORK/tools"
+export PATH="$WORK/tools/bin:$PATH"
+~~~
+
+From an extracted Plotters package, with locked dependencies cached, run
+
+~~~sh
+ROOT=$(pwd)
+cargo +1.95.0 install --offline --locked --path "$ROOT" --root "$WORK/install"
+export PATH="$WORK/install/bin:$PATH"
+mdbook --version
+mdbook-epub --version
+mdbook-plotters supports html
+mdbook-plotters supports epub
+~~~
+
+The installation needs the Rust toolchain and cached dependency sources.
+The packaged examples include their local font, licences and data. For
+offline use, provision all tools and cache their locked dependencies first.
+The install above builds the package in a separate prefix. Keep the original
+package read-only if desired. Staging enables writes and owner write access
+only in the new copy.
+
+Keep this WORK directory for the remaining commands. Install the accepted Mathscribe
+executable into a separate prefix and add its bin directory to PATH for the
+paired route. Run its supports html and supports epub commands to check
+capabilities. An HTML-only sibling supports paired HTML. Both editions
+require an EPUB-capable sibling. The standalone route requires neither.
+
+## Build the shipped books
+
+~~~sh
+bash "$ROOT/scripts/stage-example.sh" --example raw-scatter --output "$WORK/raw"
+bash "$ROOT/scripts/stage-example.sh" --example explanatory-figures --editions both --output "$WORK/standalone"
+bash "$ROOT/scripts/stage-example.sh" --example paired-figures --editions both --output "$WORK/paired"
+~~~
+
+For HTML alone omit --editions both. The paired route needs the real
+mdbook-mathscribe executable on PATH. Use an HTML-capable sibling for HTML
+and an EPUB-capable sibling for both editions. The two processes read the
+same calculation and input independently. A root-level first chapter is
+included because mdBook 0.5.4 does not rebase raw image paths in its
+nested-only landing alias. Check index.html, each chapter and print.html.
+
+The script retains the raw EPUB and creates a separate publication EPUB.
+The stock renderer needs its language/creator ID collision repaired and
+MathML declared in the manifest. Run one Plotters finalization step on the
+combined raw book. Its output must be new. A second finalization of an already
+finished archive is byte-idempotent. Validate the result separately with
+EPUBCheck 5.4.0 and inspect it in a reader. The finalizer accepts local,
+unencrypted stored or deflated ZIP members, with 512 MiB limits on the input
+and total expanded members. It rejects malformed or unrecognized metadata.
+
+HTML links to SVG and JSON and the source tree retains ownership markers.
+EPUB embeds referenced PNGs and resources and supplies static numeric and
+equation alternatives. Plotters standalone was checked in EPUB.js and MuPDF
+at narrow, wide and enlarged sizes, with HTML light, dark and mobile and
+grayscale A4 print checks. Paired publication has composition, numerical,
+identity and archive checks. Long sibling worked equations, wide tables and
+provenance can clip at a 390-pixel MuPDF width. Complete structural readings
+and Plotters values remain available. Native MathML display varies by reader.
+Voice and physical assistive technology have not been tested.
+
+## Configure an independent book
+
+Copy the desired example into a new directory and enable
+allow-source-writes only in that working copy. Place the first chapter at
+the source root and nested studies in study/README.md. The book configuration
+is shown in the packaged examples. The default order runs Plotters after
+index and before links, and Mathscribe after index, links and Plotters.
+For the reverse order edit the copied configuration to put Mathscribe
+after index and before plotters and links, and Plotters after index and
+Mathscribe and before links. Keep both namespaces' variant overrides equal.
+Configure Mathscribe directory = "calculations" to discover the same
+src/calculations/harmonics.toml that the figure references. Both resolve
+../data/c2.json from that file. Check actual executable capabilities before
+choosing an edition.
+
+The paired book uses this configuration for HTML. For both editions the
+staging script adds EPUB to Plotters and adds the EPUB output settings.
+
+~~~toml
+[book]
+title = "Paired figures"
+authors = ["Scientific figures study"]
+language = "en"
+src = "src"
+
+[preprocessor.plotters]
+command = "mdbook-plotters"
+after = ["index"]
+before = ["links"]
+renderers = ["html"]
+assets = "plotters-assets"
+default-theme = "oth"
+allow-source-writes = true
+
+[preprocessor.plotters.variants.narrow]
+threshold = 90
+
+[preprocessor.mathscribe]
+command = "mdbook-mathscribe"
+after = ["index", "links", "plotters"]
+renderers = ["html", "epub"]
+directory = "calculations"
+
+[preprocessor.mathscribe.variants.narrow]
+threshold = 90
+
+[output.html]
+~~~
+
+For EPUB add `"epub"` to Plotters' renderers, copy the supplied
+`docs/epub.css` to `plotters-epub.css` in the book root, and append
+
+~~~toml
+[output.epub]
+epub-version = 3
+additional-css = ["plotters-epub.css"]
+~~~
+
+An optional author-supplied image-path helper can be configured with
+`renderers = ["epub"]` and `after = ["plotters", "mathscribe"]`.
+Use its actual command path. The tested OTH helper walks `sections` while
+mdBook 0.5.4 supplies `items`, so its observed behavior was pass-through.
+Check nested image paths in the resulting EPUB before adopting any helper.
+
+## Complete paired figure
+
+The following is the shared two-panel request in the nested study. The
+preceding prose and the equation, worked example, table and provenance
+use the same calculation. The second figure in the paired example sets
+variant = "narrow" and uses the same input.
+
+
+````markdown
+```plotters
+calculation = "../calculations/harmonics.toml"
+theme = "oth"
+precision = 2
+layout = "vertical"
+caption = "Adjacent intervals and nearest piano keys for C2."
+alt = "Two aligned panels show intervals and supplied MIDI numbers."
+[x]
+range = [14, 24]
+tick-step = 1
+label = "Partial number"
+[[panel]]
+title = "A  Interval to the next partial"
+type = "line-points"
+[panel.y]
+value = "column:interval"
+label = "Cents"
+[[panel.reference]]
+parameter = "threshold"
+label = "{param:threshold} cents"
+[[panel.annotate]]
+selection = "first-below"
+label = "{first} to {next:partial} ({result:interval})"
+[panel.equation]
+expression = "interval"
+[[panel]]
+title = "B  Nearest piano key"
+type = "line-points"
+[panel.y]
+value = "field:midi.number"
+label = "Nearest key"
+tick-labels = "field:midi.name"
+[[panel.annotate]]
+selection = "first-repeated-key"
+highlight = "pair"
+shade = "row"
+label = "{first} and {next:partial} share {field:midi.name}"
 ```
-
-The script stages a fresh copy and prints the HTML path. Add `--editions both`
-to build HTML and EPUB and run the explicit publication finalizer. This requires
-mdbook-epub 0.5.4 on PATH. The checked-in
-book leaves source writes disabled. Copy the example files from
-`examples/explanatory-figures/src/study/` to follow these lessons in a
-new book. Paths below are relative to the chapter source.
+````
 
 ## Supplied observations
 
@@ -239,20 +421,46 @@ Only the selected style and font affect the figure identity. Changing a
 different style leaves the figure unchanged. Scientific values and
 calculation identity remain independent of presentation.
 
-## Try a raw figure
 
-With the supplied `data/c2.json` beside this chapter, start with these five
-lines inside a `plotters` fence.
+## Edit and rebuild the staged book
 
-````markdown
-```plotters
-source = "data/c2.json"
-records = "series"
-type = "scatter"
-x = "partial"
-y = "deviation_cents"
-```
-````
+The paired chapter uses `{{#ms harmonics param:threshold}}`,
+`{{#ms harmonics equation:interval}}` and the corresponding worked, table
+and provenance views. Both preprocessors share the narrow threshold.
+The standalone example requires no Mathscribe preprocessor.
+
+Use the staged paired book created above. Make one change at a time and run
+
+~~~sh
+mdbook build "$WORK/paired"
+mdbook-plotters finalize-epub "$WORK/paired/book/epub/Paired figures.epub" "$WORK/paired/book/Paired figures revised.epub"
+~~~
+
+Choose a new publication filename for every finalization. In
+`src/data/c2.json` change one frequency and inspect neighbouring intervals
+and unchanged supplied MIDI values. Restore the data before editing
+`src/calculations/harmonics.toml`. Change its interval expression and inspect
+the equation and values. Restore it before changing the threshold in both
+variant configurations. A threshold change changes the selection without
+changing the interval equation or its numeric domain.
+
+Change figure precision from 2 to 0 or 15 to compare labels and tables
+with full-precision JSON values. Display precision participates in publication
+identity. Change the selected theme colour, then restore it and select a licensed local font file with its matching family name. Keep the font licence
+and provenance. These presentation changes affect figure identity and
+appearance. Calculation values remain the same. Use a fresh staged copy to
+restore all original files.
+
+Public native document locations and input IDs are relative to the book's
+source directory. Their input version is `unversioned` and schema is
+`json`, matching the sibling convention. Explicitly allowed inputs outside
+that directory retain a book-relative ID with version
+`document-data-v1`. An outside-source document uses a `book-root://`
+publication location. These labels never open files. The figure source label
+remains book-relative. Native run and figure identities change with this
+metadata revision. Private inputs require an explicit `data-dirs` entry
+and are not copied into the book output. Raw shorthand retains its existing
+identity convention.
 
 ## Publish an EPUB
 

@@ -1,4 +1,4 @@
-//! Local raw scatter figures for the mdBook 0.5.4 HTML preprocessor protocol.
+//! Local scientific figures and EPUB publication for mdBook 0.5.4.
 mod assets;
 mod computed;
 mod figure;
@@ -460,6 +460,7 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
                     &r,
                     &computed::ProjectContext {
                         root: &root,
+                        source_root: &src,
                         chapter_dir: &src.join(chapter_dir),
                         virtual_name: &virtual_name,
                         allowed: &allowed,

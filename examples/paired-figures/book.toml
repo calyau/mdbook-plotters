@@ -1,0 +1,28 @@
+[book]
+title = "Paired figures"
+authors = ["Scientific figures study"]
+language = "en"
+src = "src"
+
+[preprocessor.plotters]
+command = "mdbook-plotters"
+after = ["index"]
+before = ["links"]
+renderers = ["html"]
+assets = "plotters-assets"
+default-theme = "oth"
+allow-source-writes = false
+
+[preprocessor.plotters.variants.narrow]
+threshold = 90
+
+[preprocessor.mathscribe]
+command = "mdbook-mathscribe"
+after = ["index", "links", "plotters"]
+renderers = ["html", "epub"]
+directory = "calculations"
+
+[preprocessor.mathscribe.variants.narrow]
+threshold = 90
+
+[output.html]

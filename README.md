@@ -113,7 +113,7 @@ remote URLs and escaping symlinks are rejected.
 
 The asset directory is reserved for generated files. Each figure creates
 an SVG, a JSON projection and an .owner marker. EPUB builds additionally
-create a PNG from the outlined SVG under an edition-specific stem. mdBook copies all three
+create a PNG from the outlined SVG under an edition-specific stem. mdBook copies the HTML source files
 to the output book. The page links to the full-size SVG and JSON and
 includes a complete values table. Builds reuse matching owned files and
 retain older immutable versions. A failed build can leave an incomplete
@@ -168,3 +168,5 @@ cargo package --locked
 
 The example data's origin and checksum are in
 [the fixture attribution](examples/raw-scatter/src/study/data/ATTRIBUTION.md).
+
+For the complete extracted-package workflow and paired Mathscribe example, see the [author guide](docs/author-guide.md). Stage the paired book with `bash scripts/stage-example.sh --example paired-figures`. EPUB embeds referenced PNGs and resources with static alternatives.

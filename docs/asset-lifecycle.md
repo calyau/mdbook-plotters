@@ -17,7 +17,7 @@ tree when other processes may modify the source. Earlier generated
 versions are retained. The plugin never cleans unrelated files.
 
 Each generated stem has a .svg, .json and .owner file. EPUB stems also have a
-.png file. HTML and EPUB stems are distinct. mdBook copies
+.png file. HTML and EPUB stems are distinct. For HTML, mdBook copies
 these files from the source tree into the HTML output. The owner marker
 contains the expected content digests. Old stems remain in the source
 and may be copied to the output even when no page links to them.
