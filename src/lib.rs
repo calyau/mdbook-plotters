@@ -182,7 +182,7 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
                 let data = serde_json::to_vec_pretty(&f)?;
                 let mut identity = serde_json::to_vec(&r)?;
                 identity.extend_from_slice(&data);
-                identity.extend_from_slice(b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;svg;960x560;Arial,Helvetica,sans-serif;layout-v5");
+                identity.extend_from_slice(b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;svg;960x560;Arial,Helvetica,sans-serif;layout-v6");
                 let stem = format!("scatter-{}", digest(&identity));
                 let rel_dir = chapter_dir.join(&config.assets);
                 let asset = Asset {

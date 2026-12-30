@@ -86,12 +86,31 @@ impl Figure {
         } else {
             format!("{} (offset {offset:.0})", self.x_label)
         };
-        let y_offset =
-            if yl.abs().max(yh.abs()) > 1_000_000.0 && yh - yl < yl.abs().max(yh.abs()) * 0.0001 {
-                self.points[0].1
-            } else {
-                0.0
-            };
+        let magnitude = yl.abs().max(yh.abs());
+        let y_offset = if magnitude > 0.0 && yh - yl < magnitude * 0.0001 {
+            self.points[0].1
+        } else {
+            0.0
+        };
+        let y_span = (yh - y_offset) - (yl - y_offset);
+        // Plotters' tick selection also benefits from a unit-sized range.
+        // Scale coordinates for drawing only, and format ticks back in the
+        // original residual units.
+        let y_scale = if !(0.0001..=10_000.0).contains(&y_span) {
+            y_span
+        } else {
+            1.0
+        };
+        let y_magnitude = (yl - y_offset).abs().max((yh - y_offset).abs());
+        let scientific = y_magnitude >= 10_000.0 || (y_magnitude > 0.0 && y_magnitude < 0.001);
+        // Plotters chooses ticks near the requested count. Keep enough digits
+        // to distinguish their spacing, including on a narrow residual axis.
+        let decimals = ((-((y_span / 8.0).log10())).ceil() + 1.0).clamp(0.0, 15.0) as usize;
+        let significant = if y_magnitude > 0.0 {
+            ((y_magnitude / y_span * 8.0).log10().ceil() + 1.0).clamp(1.0, 15.0) as usize
+        } else {
+            1
+        };
         let y_label = if y_offset == 0.0 {
             self.y_label.clone()
         } else {
@@ -108,7 +127,7 @@ impl Figure {
                 .y_label_area_size(95)
                 .build_cartesian_2d(
                     (xl - offset)..(xh - offset),
-                    (yl - y_offset)..(yh - y_offset),
+                    ((yl - y_offset) / y_scale)..((yh - y_offset) / y_scale),
                 )
                 .context("create axes")?;
             chart
@@ -139,13 +158,18 @@ impl Figure {
                     }
                 })
                 .y_label_formatter(&|v| {
-                    if v.abs() >= 10_000.0 || (v.abs() > 0.0 && v.abs() < 0.001) {
-                        format!("{v:.5e}")
+                    let v = v * y_scale;
+                    if v == 0.0 {
+                        "0".to_owned()
+                    } else if scientific {
+                        format!("{v:.significant$e}")
                     } else {
-                        format!("{v:.5}")
-                            .trim_end_matches('0')
-                            .trim_end_matches('.')
-                            .to_owned()
+                        let label = format!("{v:.decimals$}");
+                        if decimals == 0 {
+                            label
+                        } else {
+                            label.trim_end_matches('0').trim_end_matches('.').to_owned()
+                        }
                     }
                 })
                 .x_labels(10)
@@ -155,7 +179,10 @@ impl Figure {
             if yl < 0.0 && yh > 0.0 {
                 chart
                     .draw_series(std::iter::once(PathElement::new(
-                        vec![(xl - offset, -y_offset), (xh - offset, -y_offset)],
+                        vec![
+                            ((xl - offset), -y_offset / y_scale),
+                            ((xh - offset), -y_offset / y_scale),
+                        ],
                         RGBColor(95, 95, 95).stroke_width(2),
                     )))
                     .context("draw zero reference")?;
@@ -163,7 +190,7 @@ impl Figure {
             chart
                 .draw_series(self.points.iter().map(|&(x, y)| {
                     Circle::new(
-                        (x as f64 - offset, y - y_offset),
+                        (x as f64 - offset, (y - y_offset) / y_scale),
                         6,
                         ShapeStyle::from(&RGBColor(0, 90, 105)).filled(),
                     )
