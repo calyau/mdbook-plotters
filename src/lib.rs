@@ -99,6 +99,15 @@ fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> String {
         escape(svg),
         escape(data)
     );
+    out.push_str(&format!(
+        "<details><summary>Figure provenance</summary><p>Source {} · SHA-256 {}</p>",
+        escape(&f.source),
+        escape(&f.sha256)
+    ));
+    if let Some(run) = &f.run_identity {
+        out.push_str(&format!("<p>Calculation run {}</p>", escape(run)));
+    }
+    out.push_str("</details>\n");
     for p in &f.panels {
         out.push_str(&format!("<section><h3>{}</h3>\n", escape(&p.title)));
         if let Some(mathml) = &p.mathml {
