@@ -1,8 +1,9 @@
 # mdbook-plotters
 
-A local mdBook preprocessor for raw scatter plots. It targets mdBook 0.5.4
+A local mdBook preprocessor for scientific figures. It targets mdBook 0.5.4
 HTML and uses Mathscribe 0.1.0 to validate and order JSON observations.
-Plotters draws the SVG. Each figure includes a complete values table and
+Plotters draws the SVG. Inline and shared Mathscribe documents supply calculated
+series and native equations. Each figure includes a values table and
 a downloadable JSON projection.
 
 ## Install and try
@@ -14,6 +15,7 @@ cargo install --path . --locked
 bash scripts/stage-example.sh --mdbook /path/to/mdbook
 ```
 
+For the computed examples, add `--example explanatory-figures` to the script command.
 The script prints the staged book and HTML paths. Its optional
 `--output NEW_DIRECTORY` selects a new directory. Supply an mdBook 0.5.4
 executable with `--mdbook` or put it on PATH. The staged copy enables
@@ -64,7 +66,7 @@ alt = "Scatter of C2 partial number against deviation in cents."
 ````
 
 X is the unique integer ordering coordinate, written as a JSON integer
-token. Fractional or repeated X needs the later explicit order-by profile.
+token. For fractional or repeated X, supply a separate integer `order-by` field.
 Y must be finite and numeric in every row. Mathscribe limits the input to
 1 MiB and 4096 records, and checks paths, duplicate keys and numeric
 conversions. Rows are sorted by X. Values in the table retain round-trip
@@ -104,11 +106,18 @@ Install Arial or Helvetica using your operating system's licensed font
 installer, or provision Liberation Sans and configure the system's Arial
 substitution to use it. Verify the installed family with the system font
 manager and inspect the SVG in the target browser. Font selection can
-vary by browser. This profile provides fixed 960 × 560 SVG figures.
-Named themes, other plot types, explicit geometry, calculations and EPUB
-belong to later work. Fences introduced by a later mdBook include are
-outside this profile. To show a literal include in a code example, prefix
-the opening braces with a backslash to protect it from mdBook's links pass.
+vary by browser. This profile provides fixed-width SVG figures, with up to 16 vertically
+aligned panels. Computed X ranges are inclusive integer coordinates.
+A positive integer `tick-step` controls tick spacing independently of the
+calculation. Explicit ranges permit at most 512 ticks. Plot types are
+`scatter`, `line` and `line-points`. Named themes, reference lines,
+annotations, labelled numeric ticks and EPUB output remain future work.
+Fences introduced by a later mdBook include are outside this profile.
+To show a literal include in a code example, prefix the opening braces
+with a backslash to protect it from mdBook's links pass.
+
+Read the [author guide](docs/author-guide.md) for complete computed and
+geometry examples.
 
 ## Development
 

@@ -198,7 +198,7 @@ fn rejects_invalid_inputs_without_writing_any_figures() {
         assert!(!root.path().join("src/study/plots").exists());
     }
     let root = setup();
-    let invalid = format!("{FENCE}\n{}", FENCE.replace("scatter", "line"));
+    let invalid = format!("{FENCE}\n{}", FENCE.replace("scatter", "unknown"));
     assert!(!run(root.path(), &invalid, true, &[]).status.success());
     assert!(!root.path().join("src/study/plots").exists());
     assert!(!run(root.path(), FENCE, false, &[]).status.success());

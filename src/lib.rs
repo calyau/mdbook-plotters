@@ -1,5 +1,6 @@
 //! Local raw scatter figures for the mdBook 0.5.4 HTML preprocessor protocol.
 mod assets;
+mod computed;
 mod figure;
 mod markdown;
 mod request;
@@ -85,25 +86,43 @@ fn link_from(chapter: &Path, asset: &Path) -> Result<String> {
 }
 
 fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> String {
-    let caption = r.caption.as_deref().unwrap_or("Scatter plot");
+    let caption = r.caption.as_deref().unwrap_or("Plot");
     let alt = r
         .alt
         .as_deref()
-        .unwrap_or("Scatter plot; complete coordinates follow in the table.");
+        .unwrap_or("Scientific plot; plotted coordinates follow.");
     let mut out = format!(
-        "\n\n<figure>\n<img src=\"{}\" alt=\"{}\">\n<figcaption>{}</figcaption>\n</figure>\n<p><a href=\"{}\">Open full-size plot (SVG)</a> · <a href=\"{}\">Download plotted data (JSON)</a></p>\n<details><summary>Plotted coordinates</summary>\n<table><thead><tr><th scope=\"col\">{}</th><th scope=\"col\">{}</th></tr></thead><tbody>\n",
+        "\n\n<figure>\n<img src=\"{}\" alt=\"{}\">\n<figcaption>{}</figcaption>\n</figure>\n<p><a href=\"{}\">Open full-size plot (SVG)</a> · <a href=\"{}\">Download plotted data (JSON)</a></p>\n",
         escape(svg),
         escape(alt),
         escape(caption),
         escape(svg),
-        escape(data),
-        escape(&f.x_label),
-        escape(&f.y_label)
+        escape(data)
     );
-    for (x, y) in &f.points {
-        out.push_str(&format!("<tr><td>{x}</td><td>{y}</td></tr>\n"));
+    for p in &f.panels {
+        out.push_str(&format!("<section><h3>{}</h3>\n", escape(&p.title)));
+        if let Some(mathml) = &p.mathml {
+            out.push_str(&format!(
+                "<p>{}</p>\n{}\n",
+                escape(p.equation.as_deref().unwrap_or("Equation")),
+                mathml
+            ));
+        }
+        let first = p.points.iter().map(|v| v.0).fold(f64::INFINITY, f64::min);
+        let last = p
+            .points
+            .iter()
+            .map(|v| v.0)
+            .fold(f64::NEG_INFINITY, f64::max);
+        let lo = p.domain.iter().copied().fold(f64::INFINITY, f64::min);
+        let hi = p.domain.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        out.push_str(&format!("<details><summary>Plotted coordinates</summary>\n<p>Plotted range {first}–{last}. Complete valid domain {lo}–{hi} ({} values).</p>\n<table><thead><tr><th scope=\"col\">{}</th><th scope=\"col\">{}</th></tr></thead><tbody>\n", p.domain.len(), escape(&p.x_label), escape(&p.y_label)));
+        for (x, y) in &p.points {
+            out.push_str(&format!("<tr><td>{x}</td><td>{y}</td></tr>\n"));
+        }
+        out.push_str("</tbody></table>\n</details></section>\n");
     }
-    out.push_str("</tbody></table>\n</details>\n\n");
+    out.push('\n');
     out
 }
 
@@ -112,8 +131,51 @@ fn asset_digest(r: &Request, data: &[u8], style: &style::Style) -> Result<String
     identity.extend_from_slice(data);
     identity.extend_from_slice(&serde_json::to_vec(style)?);
     identity
-        .extend_from_slice(b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;svg;layout-v6");
+        .extend_from_slice(b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;svg;panels-v1");
     Ok(digest(&identity))
+}
+
+fn render(f: &Figure, style: &style::Style) -> Result<String> {
+    if f.panels.len() == 1 && f.panels[0].title == "Plot" {
+        return f.panels[0].svg(style);
+    }
+    let height = style
+        .height
+        .checked_mul(f.panels.len() as u32)
+        .context("figure height overflow")?;
+    if height > 9000 {
+        bail!("figure exceeds safe height");
+    }
+    let mut svg = format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{}\" height=\"{height}\">\n",
+        style.width
+    );
+    for (i, p) in f.panels.iter().enumerate() {
+        let child = p.svg(style)?;
+        let child = child.trim().replacen(
+            "<svg ",
+            &format!("<svg x=\"0\" y=\"{}\" ", i as u32 * style.height),
+            1,
+        );
+        let heading = format!(
+            "<text x=\"{}\" y=\"{}\" font-family=\"{}\" font-size=\"{}\" fill=\"rgb({},{},{})\">{}</text>",
+            style.margin,
+            style.margin.saturating_sub(7),
+            escape(style.font),
+            style.heading_font_size,
+            style.ink[0],
+            style.ink[1],
+            style.ink[2],
+            escape(&p.title)
+        );
+        let end = child.find('>').context("invalid SVG root")? + 1;
+        svg.push_str(&child[..end]);
+        svg.push_str(&heading);
+        svg.push_str(&child[end..]);
+        svg.push('\n');
+    }
+    svg.push_str("</svg>");
+    Ok(svg)
 }
 
 /// Transform a host input stream into a book after all assets have been installed.
@@ -202,11 +264,25 @@ fn process(ctx: &PreprocessorContext, mut book: Book) -> Result<Book> {
                 validate_chapter_path(rendered)?;
                 let chapter_dir = source_path.parent().unwrap_or(Path::new(""));
                 let r = Request::parse(&fence.body)?;
-                let (logical, bytes) =
-                    assets::read_source(&root, &src.join(chapter_dir), &r.source, &allowed)
-                        .with_context(|| format!("source {}", r.source))?;
-                let f = Figure::read(&r, &logical, &bytes)?;
-                let svg = f.svg(&style)?;
+                let virtual_name = format!(
+                    "{}/{}-fence-{}.toml",
+                    src.join(chapter_dir).strip_prefix(&root)?.to_string_lossy(),
+                    source_path
+                        .file_stem()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("chapter"),
+                    fence.line
+                );
+                let f = computed::project(
+                    &r,
+                    &root,
+                    &src.join(chapter_dir),
+                    &virtual_name,
+                    &allowed,
+                    &fence.body,
+                    fence.line,
+                )?;
+                let svg = render(&f, &style)?;
                 let data = serde_json::to_vec_pretty(&f)?;
                 let stem = format!("scatter-{}", asset_digest(&r, &data, &style)?);
                 let rel_dir = chapter_dir.join(&config.assets);
@@ -290,15 +366,25 @@ mod style_tests {
     use super::*;
 
     #[test]
-    fn resolved_style_controls_drawing_and_identity_without_changing_data() {
-        let request = Request::parse(
-            "source='data.json'\nrecords='series'\ntype='scatter'\nx='partial'\ny='deviation_cents'\n",
-        ).unwrap();
-        let bytes = include_bytes!("../examples/raw-scatter/src/study/data/c2.json");
-        let figure = Figure::read(&request, "src/data.json", bytes).unwrap();
-        let data = serde_json::to_vec(&figure).unwrap();
+    fn resolved_style_changes_drawing_and_identity() {
+        let request =
+            Request::parse("source='data.json'\nrecords=''\ntype='line-points'\nx='x'\ny='y'\n")
+                .unwrap();
+        let panel = figure::Panel {
+            title: "Plot".into(),
+            kind: "line-points".into(),
+            points: vec![(1., -1.), (2., 1.)],
+            domain: vec![1., 2.],
+            bounds: [0., 3., -2., 2.],
+            x_label: "X".into(),
+            y_label: "Y".into(),
+            mathml: None,
+            equation: None,
+            x_ticks: None,
+        };
+        let data = serde_json::to_vec(&panel).unwrap();
         let default = style::Style::default();
-        let svg = figure.svg(&default).unwrap();
+        let svg = panel.svg(&default).unwrap();
         let identity = asset_digest(&request, &data, &default).unwrap();
         let mut palette = default.clone();
         palette.point = [160, 20, 30];
@@ -309,9 +395,9 @@ mod style_tests {
         let mut weight = default.clone();
         weight.zero_width += 1;
         for style in [palette, typography, layout, weight] {
-            assert_ne!(figure.svg(&style).unwrap(), svg);
+            assert_ne!(panel.svg(&style).unwrap(), svg);
             assert_ne!(asset_digest(&request, &data, &style).unwrap(), identity);
-            assert_eq!(serde_json::to_vec(&figure).unwrap(), data);
+            assert_eq!(serde_json::to_vec(&panel).unwrap(), data);
         }
     }
 }

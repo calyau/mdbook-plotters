@@ -210,7 +210,7 @@ fn later_conflict_and_invalid_figure_leave_new_outputs_absent() {
     fs::write(&old, b"conflict").unwrap();
     for content in [
         format!("{FENCE}\n{other}"),
-        format!("{FENCE}\n{}", FENCE.replace("'scatter'", "'line'")),
+        format!("{FENCE}\n{}", FENCE.replace("'scatter'", "'unknown'")),
     ] {
         failure(invoke(
             &context(root.path()),

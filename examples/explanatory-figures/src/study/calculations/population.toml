@@ -1,0 +1,38 @@
+schema = 1
+id = "population"
+
+[data]
+source = "population.json"
+records = ""
+order-by = "sample"
+step = 1
+
+[parameters]
+scale = 1
+threshold = 0.75
+
+[symbols]
+sample = "n"
+count = "c"
+day = "d"
+growth = "g"
+elapsed = "t"
+rate = "r"
+
+[derive.growth]
+expression = "scale * log2(next(count) / count)"
+description = "Logarithmic population growth"
+
+[derive.elapsed]
+expression = "next(day) - day"
+description = "Elapsed days"
+unit = "days"
+
+[derive.rate]
+expression = "growth / elapsed"
+description = "Growth per day"
+unit = "log units per day"
+
+[select.slow]
+first = "rate < threshold"
+symbol = "n_s"

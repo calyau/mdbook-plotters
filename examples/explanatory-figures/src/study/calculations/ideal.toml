@@ -1,0 +1,25 @@
+schema = 1
+id = "ideal"
+
+[domain]
+variable = "n"
+start = 1
+end = 128
+step = 1
+
+[parameters]
+threshold = 100
+
+[symbols]
+n = "n"
+interval = "I"
+threshold = "τ"
+
+[derive.interval]
+expression = "1200 * log2((n + 1) / n)"
+description = "Ideal adjacent harmonic interval"
+unit = "cents"
+
+[select.first-below]
+first = "interval < threshold"
+symbol = "n_s"

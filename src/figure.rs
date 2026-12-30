@@ -1,7 +1,30 @@
-use crate::{request::Request, style::Style};
+use crate::style::Style;
 use anyhow::{Context, Result, bail};
-use mathscribe::{InputSource, OrderedData};
+use plotters::coord::{
+    ranged1d::{DefaultFormatting, KeyPointHint, Ranged},
+    types::RangedCoordf64,
+};
 use plotters::prelude::*;
+use std::ops::Range;
+
+// Plotters' key-point decorator does not forward its numeric formatter.
+struct XRange {
+    inner: RangedCoordf64,
+    ticks: Vec<f64>,
+}
+impl Ranged for XRange {
+    type FormatOption = DefaultFormatting;
+    type ValueType = f64;
+    fn range(&self) -> Range<f64> {
+        self.inner.range()
+    }
+    fn map(&self, value: &f64, limit: (i32, i32)) -> i32 {
+        self.inner.map(value, limit)
+    }
+    fn key_points<H: KeyPointHint>(&self, _: H) -> Vec<f64> {
+        self.ticks.clone()
+    }
+}
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
@@ -15,11 +38,25 @@ pub(crate) struct Figure {
     pub bounds: [f64; 4],
     pub source: String,
     pub sha256: String,
-    pub x_label: String,
-    pub y_label: String,
+    pub panels: Vec<Panel>,
+    pub run_identity: Option<String>,
 }
 
-fn padded(lo: f64, hi: f64) -> Result<(f64, f64)> {
+#[derive(Serialize)]
+pub(crate) struct Panel {
+    pub title: String,
+    pub kind: String,
+    pub points: Vec<(f64, f64)>,
+    pub domain: Vec<f64>,
+    pub bounds: [f64; 4],
+    pub x_label: String,
+    pub y_label: String,
+    pub mathml: Option<String>,
+    pub equation: Option<String>,
+    pub x_ticks: Option<Vec<f64>>,
+}
+
+pub(crate) fn padded(lo: f64, hi: f64) -> Result<(f64, f64)> {
     let span = hi - lo;
     let pad = if span == 0.0 {
         lo.abs().max(1.0) * 0.1
@@ -33,52 +70,13 @@ fn padded(lo: f64, hi: f64) -> Result<(f64, f64)> {
     Ok((a, b))
 }
 
-impl Figure {
-    pub fn read(r: &Request, logical: &str, bytes: &[u8]) -> Result<Self> {
-        let input = InputSource::new(logical, "raw-v1", "json", bytes)?;
-        let data = OrderedData::from_json(input, &r.records, r.x.field(), None)
-            .with_context(|| format!("x field {} must be a unique integer ordering key; explicit order-by support is planned", r.x.field()))?;
-        if data.is_empty() {
-            bail!("scatter series is empty");
-        }
-        let points = data
-            .rows()
-            .iter()
-            .map(|row| Ok((row.coordinate(), row.number(r.y.field())?)))
-            .collect::<Result<Vec<_>, mathscribe::DataError>>()
-            .with_context(|| format!("invalid y field {}", r.y.field()))?;
-        let xlo = points
-            .iter()
-            .map(|p| p.0 as f64)
-            .fold(f64::INFINITY, f64::min);
-        let xhi = points
-            .iter()
-            .map(|p| p.0 as f64)
-            .fold(f64::NEG_INFINITY, f64::max);
-        let ylo = points.iter().map(|p| p.1).fold(f64::INFINITY, f64::min);
-        let yhi = points.iter().map(|p| p.1).fold(f64::NEG_INFINITY, f64::max);
-        let (xlo, xhi) = if xlo == xhi {
-            (xlo - 1.0, xhi + 1.0)
-        } else {
-            padded(xlo, xhi)?
-        };
-        let (ylo, yhi) = padded(ylo, yhi)?;
-        Ok(Self {
-            points,
-            bounds: [xlo, xhi, ylo, yhi],
-            source: logical.into(),
-            sha256: digest(bytes),
-            x_label: r.x.label().into(),
-            y_label: r.y.label().into(),
-        })
-    }
-
+impl Panel {
     pub fn svg(&self, style: &Style) -> Result<String> {
         let color = |rgb: [u8; 3]| RGBColor(rgb[0], rgb[1], rgb[2]);
         let [xl, xh, yl, yh] = self.bounds;
         let offset =
             if xl.abs().max(xh.abs()) > 1_000_000.0 && xh - xl < xl.abs().max(xh.abs()) * 0.0001 {
-                self.points[0].0 as f64
+                self.points[0].0
             } else {
                 0.0
             };
@@ -122,13 +120,21 @@ impl Figure {
             let root =
                 SVGBackend::with_string(&mut svg, (style.width, style.height)).into_drawing_area();
             root.fill(&color(style.background)).context("fill SVG")?;
+            let x_range = (xl - offset)..(xh - offset);
+            let ticks = match &self.x_ticks {
+                Some(ticks) => ticks.iter().map(|x| x - offset).collect(),
+                None => RangedCoordf64::from(x_range.clone()).key_points(style.x_labels),
+            };
             let mut chart = ChartBuilder::on(&root)
                 .margin(style.margin)
                 .margin_right(style.right_margin)
                 .x_label_area_size(style.x_label_area)
                 .y_label_area_size(style.y_label_area)
                 .build_cartesian_2d(
-                    (xl - offset)..(xh - offset),
+                    XRange {
+                        inner: RangedCoordf64::from(x_range),
+                        ticks,
+                    },
                     ((yl - y_offset) / y_scale)..((yh - y_offset) / y_scale),
                 )
                 .context("create axes")?;
@@ -152,10 +158,14 @@ impl Figure {
                     ShapeStyle::from(&color(style.grid)).stroke_width(style.grid_width),
                 )
                 .x_label_formatter(&|v| {
-                    if v.fract().abs() < 1e-9 {
+                    if v.fract() == 0.0 {
                         format!("{v:.0}")
+                    } else if v.abs() < 0.000001 {
+                        format!("{v:e}")
                     } else {
-                        format!("{v:.3}")
+                        let precision =
+                            ((-((xh - xl) / 8.0).log10()).ceil() + 2.0).clamp(3.0, 15.0) as usize;
+                        format!("{v:.precision$}")
                             .trim_end_matches('0')
                             .trim_end_matches('.')
                             .to_owned()
@@ -191,15 +201,28 @@ impl Figure {
                     )))
                     .context("draw zero reference")?;
             }
-            chart
-                .draw_series(self.points.iter().map(|&(x, y)| {
-                    Circle::new(
-                        (x as f64 - offset, (y - y_offset) / y_scale),
-                        style.point_radius,
-                        ShapeStyle::from(&color(style.point)).filled(),
-                    )
-                }))
-                .context("draw scatter marks")?;
+            if self.kind != "scatter" {
+                chart
+                    .draw_series(std::iter::once(PathElement::new(
+                        self.points
+                            .iter()
+                            .map(|&(x, y)| (x - offset, (y - y_offset) / y_scale))
+                            .collect::<Vec<_>>(),
+                        color(style.point).stroke_width(style.line_width),
+                    )))
+                    .context("draw connected series")?;
+            }
+            if self.kind != "line" {
+                chart
+                    .draw_series(self.points.iter().map(|&(x, y)| {
+                        Circle::new(
+                            (x - offset, (y - y_offset) / y_scale),
+                            style.point_radius,
+                            ShapeStyle::from(&color(style.point)).filled(),
+                        )
+                    }))
+                    .context("draw scatter marks")?;
+            }
             root.present().context("finish SVG")?;
         }
         Ok(svg)
