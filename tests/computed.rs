@@ -342,3 +342,62 @@ fn invalid_modes_paths_and_hidden_values_write_nothing() {
     assert!(!out.status.success());
     assert!(!root.path().join("src/study/plots").exists());
 }
+
+#[test]
+fn ordering_key_controls_connected_geometry_even_when_x_reverses() {
+    let root = setup();
+    fs::write(root.path().join("src/study/data/tonnetz.json"),
+        r#"[{"v":3,"x":0.5,"y":2},{"v":1,"x":1.5,"y":0},{"v":4,"x":0,"y":3},{"v":2,"x":0.5,"y":1}]"#).unwrap();
+    let (data, svg, _) = success(
+        root.path(),
+        "source='data/tonnetz.json'\nrecords=''\norder-by='v'\ntype='line-points'\nx='x'\ny='y'",
+    );
+    let points = data["panels"][0]["points"].as_array().unwrap();
+    assert_eq!(
+        points.iter().map(xy).collect::<Vec<_>>(),
+        vec![(1.5, 0.), (0.5, 1.), (0.5, 2.), (0., 3.)]
+    );
+    let line = svg.lines().rfind(|l| l.starts_with("<polyline")).unwrap();
+    let coordinates = line
+        .split_once("points=\"")
+        .unwrap()
+        .1
+        .split('"')
+        .next()
+        .unwrap();
+    let pixels: Vec<(f64, f64)> = coordinates
+        .split_whitespace()
+        .map(|p| {
+            let (x, y) = p.split_once(',').unwrap();
+            (x.parse().unwrap(), y.parse().unwrap())
+        })
+        .collect();
+    assert_eq!(pixels.len(), 4);
+    assert!(pixels[0].0 > pixels[1].0);
+    assert_eq!(pixels[1].0, pixels[2].0);
+    assert!(pixels[2].0 > pixels[3].0);
+}
+
+#[cfg(unix)]
+#[test]
+fn computed_document_and_data_cannot_follow_escaping_symlinks() {
+    use std::os::unix::fs::symlink;
+    let outside = tempfile::tempdir().unwrap();
+    fs::write(outside.path().join("data.json"), b"[]").unwrap();
+    fs::write(outside.path().join("doc.toml"), b"schema=1").unwrap();
+    for doc in [false, true] {
+        let root = setup();
+        let dir = root.path().join("src/study");
+        let fence = if doc {
+            symlink(outside.path().join("doc.toml"), dir.join("escape.toml")).unwrap();
+            "calculation='escape.toml'\ntype='line'\ny='column:interval'"
+        } else {
+            symlink(outside.path().join("data.json"), dir.join("escape.json")).unwrap();
+            fs::write(dir.join("doc.toml"),"schema=1\nid='escape'\n[data]\nsource='escape.json'\nrecords=''\norder-by='n'\n[symbols]\nn='n'\n[derive.twice]\nexpression='n * 2'\ndescription='Twice'\n").unwrap();
+            "calculation='doc.toml'\ntype='line'\ny='column:twice'"
+        };
+        let out = run(root.path(), fence);
+        assert!(!out.status.success());
+        assert!(!dir.join("plots").exists());
+    }
+}
