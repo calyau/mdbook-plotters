@@ -14,4 +14,4 @@ CDC author readiness is complete against inspected lib.rs process/html/render, a
 
 ## Assignment history
 
-Current assignment is cc-prompt.md, initial pass, active. Issued 30 December 2026 with no predecessor. CC returns explicit source/index ownership and source revision. Five refinement passes remain available, no reset through reassignment.
+Initial assignment cc-prompt.md was returned for review at 3ffd2e5. Current assignment is cc-prompt-iteration01.md, refinement 01, active. Issued 30 December 2026 with no predecessor. CC returns explicit source/index ownership and source revision. Refinement 01 addresses F1/F2 publication structure/insertion defects and F3 incomplete/tardy intake, as recorded in cdc-verification.md. Four further refinement passes remain after this pass, no reset through reassignment. Issued 30 December 2026, predecessor cc-prompt.md. Initial evidence and prompts remain preserved.

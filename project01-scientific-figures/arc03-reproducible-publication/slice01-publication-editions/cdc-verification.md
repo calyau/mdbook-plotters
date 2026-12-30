@@ -1,0 +1,23 @@
+# Slice 01 independent verification
+
+## Initial review at 3ffd2e5
+
+CDC /root/cdc03, OpenAI gpt-6.1-sol high, independently reviewed the complete 17-file change from 86db201 to 3ffd2e50e7616b473eb94067a5bec67ca3a203a3 after explicit CC source/index return. Source is clean on feature/reproducible-publication. Read all new implementation/test files, complete changes to existing source/config/docs and relevant surrounding source and pinned library APIs. The issued assignment matches the current plan, with six opening rows and six proposed close rows. No source implementation was performed by CDC.
+
+Fresh native runs passed fmt, strict all-target/all-feature clippy, all 56 tests with all features, the same 56 with no default features and docs. All original 49 tests remain meaningful. Raster scales and exact pixels, all scientific projections, static values and grouping, asset failures and existing safety controls pass. Root independently inspected Xg3RtB with EPUBCheck 5.4.0, EPUB.js 0.3.93 and MuPDF 1.28.7/PyMuPDF 2.3. Its actual Chromium 161.0.8219.4 accessibility tree has eight structural equation readings and no duplicated native math. Voice-based assistive technology was not exercised. Root's 768/16, 390/16 and 390/22 profiles contain all 11 images and exact 98.95459223036794 and 0.8660254037844386 witnesses, with no clipped/distorted images or oversized blocks. HTML light/dark/phone and A4 print show readable marks, captions and real expanded data rather than dead download controls. Exact evidence roots are /private/tmp/mdbook-plotters-editions.HyvJejPc/{creader,cjs,chtml}, with creader.log, reader.json, geometry.png,row17.png, chapter1.aria.txt and a4.pdf. These are attributed independent root observations against Xg3RtB, not fresh CDC GUI observations. CDC separately ran EPUBCheck and inspected actual archive references and structured alternatives. Root's original observations, failed first candidate and repairs remain identifiable through the CC close report and messages.
+
+E1–E4 are reproduced at the current scope. E6 native evidence is reproduced, while independent package/install and the intake correction remain pending. E5 is open with the following reproduced findings.
+
+### F1 · Required container hierarchy is not checked
+
+In src/publication.rs the container parser searches all descendants for a namespaced rootfile and never verifies the container/rootfiles hierarchy. A stock valid no-author control with container renamed wrong, or rootfiles renamed wrong, is accepted with exit 0 and a new publication file. Both exact inputs/outputs are under /private/tmp/mdbook-plotters-arc03/cdc-finalizer-negatives as bad-container-root and bad-rootfiles-parent. This violates the narrow fail-closed package-structure contract. Check the required namespaced root and direct hierarchy before using the rootfile, preserving the existing exactly-one applicable rootfile rule.
+
+### F2 · Quoted tag delimiter breaks a supported local member
+
+In src/publication.rs the no-properties branch finds the first > after item start. A legitimate local XHTML member a>b.xhtml with a raw > in its quoted OPF href is accepted by the path policy and parsed as XML, but MathML property insertion goes inside the attribute and finalization fails. The exact reproduction quoted-tag-delimiter.epub is under the same scratch root, with no output created and the CLI error edited OPF is invalid. Insert properties after the source qualified element name or otherwise use an XML-aware start-tag boundary. Preserve prefixes, existing bytes and explicit/self-closing forms.
+
+### F3 · Intake evidence is incomplete and late
+
+CC explicitly discloses that required skill/guide text was not completely loaded before dependent implementation and that the complete test-population query occurred afterward. This is a prompt-intake failure, not proof of a code defect or a reason to invent historical reading. The refinement must load every missing required extent completely, recover truncation, revalidate the current contract against actual source and retain the timing limitation. The historical preflight cannot be made timely after the fact. Current comprehension/readback and independent behavior checks must be complete before acceptance.
+
+The next active assignment is cc-prompt-iteration01.md. Initial source is retained as proposed-done history, not accepted. E5 and E6 remain open, and the slice is not closed. No scope loss or structural arc change is warranted. Slice 02 retains complete author/package and real helper/sibling composition work, including root's newly authorized committed EPUB-capable sibling supplement. Retrospective and final package replay follow correction review.
