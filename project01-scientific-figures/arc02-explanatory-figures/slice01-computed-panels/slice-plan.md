@@ -16,3 +16,7 @@ CC owns source/index and this slice closing-report.md until explicit return. CDC
 - 2026-12-30 · cc-prompt-iteration01.md issued, first refinement, active. Current assignment is cc-prompt-iteration01.md. Predecessor remains preserved.
 
 The refinement retains scope and the three-slice arc. Root's actual reader feedback also records final mobile figure spacing and equation/disclosure polish for Slice 03.
+
+- 2026-12-30 · cc-prompt-iteration01.md accepted at adc7ea3 after independent 28-test/source/package/host reproduction and root's repaired WebKit check. Both findings resolved. Current accepted assignment is cc-prompt-iteration01.md. Ownership returned to CDC.
+
+Closed locally at adc7ea3. All C1–C6 rows pass and the retrospective is complete. No structural arc change is required.

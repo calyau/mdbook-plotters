@@ -56,3 +56,46 @@ None. No durable supporting files were created under artifacts/. Source examples
 ## Ownership return
 
 CC releases source/index and this closing-report.md to CDC now. No further source or planning edits will be made under this assignment. All six rows await independent CDC review.
+
+## Refinement 01 · 30 December 2026
+
+Current assignment is cc-prompt-iteration01.md at planning b36e760548943e11e26f120dd3d4b270c93bc1df. Source began clean on feature/explanatory-figures at 2891262ad5191dc4ae04a3847cd826a84e8e2329. The delivered source is adc7ea3c15ea56163dc92c3c2eea46e722f6a036. The initial report and its late-intake limitation remain above as historical evidence.
+
+### Preflight and readback
+
+Before source mutation, I read the complete refinement prompt, slice-plan.md, ledger.md, cdc-verification.md and predecessor cc-prompt.md. I read design.md sections From a fence to a series and Drawing and typography, plus the prior report's Intake and contract readback, Reproduction and limits and Bubble-up sections. The initial combined output was truncated. I recovered the required report sections and complete refinement prompt in a separate bounded read. The original skill and source contract reading is recorded above, including its timing limitation. I rechecked src/lib.rs render, the panel background and tests/computed.rs extraction against the current source.
+
+CDC received the source-cited readback before any source mutation. The independent verification showed the title painted before the opaque background and the test selected a shared fence. The design requires readable figure headings and equivalent native and shared calculations. The repair must retain the same plot rectangle, exact ticks, full-precision data, native MathML and existing safety behavior. The renderer now inserts the heading after the opaque rectangle in the top margin and declares the combined viewBox. The identity discriminator changes to panels-v2 so previous immutable assets cannot conflict. The test selects the parsed inline request, checks its input kind and compares an equivalent file with the adjusted relative data path and identical viewport.
+
+### Fresh evidence and retained evidence
+
+All rows remain proposed done pending CDC acceptance.
+
+| Row | Status | Evidence |
+|---|---|---|
+| C1 | done | The binary regression parses the actual shipped inline request and asserts inline present and calculation absent. It writes a native file with the correctly relocated data reference. Visible points, complete domains and MathML agree. Existing invalid-mode, hidden-value, path and symlink tests pass. |
+| C2 | done | The full 32 intervals and 33 MIDI values remain covered by independent arithmetic in tests/computed.rs. The 14–24 and 14–33 domain checks and frequency-edit test pass unchanged. |
+| C3 | done | The public-binary SVG test checks two child viewports, each opaque background before the heading and heading before the plot, the title baseline within the top margin, escaped title text and all actual X tick labels 14–24 in each panel. The original 22 circle coordinate oracle and common X bounds remain unchanged. Outer viewBox is 0 0 960 1120. |
+| C4 | done | Existing reversed-X polyline, vertical segment, shuffled key and invalid-coordinate binary tests pass without changes to geometry code. |
+| C5 | done | The actual native inline and relocated file-backed requests produce identical MathML and full-precision values. Existing namespace, escaping, provenance and root-free JSON checks pass. |
+| C6 | done | Final verified extracted package installed into a separate prefix and built the shipped nested example with mdBook 0.5.4. The host's inline and shared JSON projections agree on all 11 points in 14–24, identical MathML and 32 complete domain coordinates. Logical source names differ as expected. |
+
+The final candidate chapter is /private/tmp/plotters-refine01-khYfk1/book/book/study/index.html. Its two-panel SVG is /private/tmp/plotters-refine01-khYfk1/book/book/study/plotters-assets/scatter-32b451a187f3e64dac03d6d4e0d8526c87d33153845d24943c75c97b037311f8.svg. These paths were sent to CDC for root's independent visual confirmation. The staged book has five SVGs and the native inline source identity is src/study/README-fence-37.toml.
+
+Cargo fmt --check, clippy --offline --locked --all-targets --all-features -- -D warnings, test --offline --locked --all-features, doc --offline --locked --no-deps and package --offline --locked all passed. The suite has 28 passing tests. Package verification compiled the 43-file archive. Cargo install --offline --locked --path EXTRACTED --root ISOLATED_PREFIX passed. The packaged stage script built the actual book with the installed binary. Source and index are clean. The commit trailers were verified with git interpret-trailers.
+
+The first affected-test run failed because the test split on plain fence markers and counted the outer SVG as a panel. The corrected test selects plotters fences and skips the outer SVG. All affected and final gates passed afterward. The renderer identity was bumped after recognizing that existing immutable assets would otherwise conflict. No visual acceptance is claimed from string checks alone. Root's real reader check and CDC review remain pending.
+
+### Bubble-up to the arc
+
+1. The computed-panels increment in arc-plan.md is delivered at adc7ea3c15ea56163dc92c3c2eea46e722f6a036 on feature/explanatory-figures. The standalone HTML example now has visible panel headings and verified inline equivalence. The dedicated branch remains unintegrated.
+2. The refinement revealed the importance of SVG paint order and testing the actual input mode. The bounded repair preserves the planned three slices. No structural change is needed. The previously recorded final typography and mobile polish remain Slice 03.
+3. The full specified/delivered diff covers C1 strict inputs and real inline equivalence, C2 independent domains, C3 aligned visible headings and exact ticks, C4 ordered geometry, C5 MathML and reader data, and C6 examples, host and package. No assigned item is omitted. References, annotations, precision and labelled ticks remain Slice 02, and themes and measured typography remain Slice 03. EPUB and sibling composition remain Arc 03.
+
+### Artifact inventory and ownership return
+
+No durable supporting artifacts were created. The temporary package and host outputs above are available for review. The closing report preserves the initial failure evidence and late-intake history.
+
+CC explicitly releases source/index and closing-report.md to CDC. No further source or planning edits will be made under this assignment.
+
+CDC independently accepted refinement01 at adc7ea3. See cdc-verification.md and cdc-retrospective.md for the complete review and learning record.

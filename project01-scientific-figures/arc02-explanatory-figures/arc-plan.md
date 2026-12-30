@@ -1,13 +1,13 @@
 # Arc 02 · Explanatory figures
 
-**Active · v1.0 · 30 December 2026**
+**Active · v1.1 · 30 December 2026**
 
 Deliver inline and shared Mathscribe documents, finite generated series, aligned panels, automatic native MathML, reference lines, named selections and pair annotations, explicit geometry and a shipped HTML exercise book. Preserve the complete project design and exercise matrix, P2/P7/P8 and Duncan's P10 book-wide style decision. Arc 01 is integrated on main d1d0d907200f74390d64b81d0e91014fc6ac0605. Arc 02 source branch is feature/explanatory-figures. No main edit, push, merge, release, sibling mutation or Arc 03 execution is authorized.
 
 | Slice | Usable increment | State |
 |---|---|---|
-| 01 · Computed panels | Raw explicit geometry and line modes, inline/file/generated documents, independent full domains and viewport, aligned panels, equations, reader tables and usable HTML examples | active |
-| 02 · Explained results | Full-precision parameter replay and precision policy, named reference lines, point/pair annotations, label vocabulary, numeric tick labels, clipping/no-match, complete numerical exercise matrix | planned |
+| 01 · Computed panels | Raw explicit geometry and line modes, inline/file/generated documents, independent full domains and viewport, aligned panels, equations, reader tables and usable HTML examples | closed locally at adc7ea3 |
+| 02 · Explained results | Full-precision parameter replay and precision policy, named reference lines, point/pair annotations, label vocabulary, numeric tick labels, clipping/no-match, complete numerical exercise matrix | active |
 | 03 · Book-wide styles | Named book-root themes and precedence, measured typography and callout layout, local font provisioning, complete polished author exercise book and rebuild/package composition | planned |
 
 The first two-panel HTML candidate is delivered early to root for actual offline WebKit desktop/phone review during CC work. The complete shared C2 fence lands by Slice 03. No annotations/themes are claimed in Slice 01. Every increment ships real author examples and guide wiring. Versioned registry Mathscribe 0.1.0 and mdBook 0.5.4 remain the dependency and host contract. HTML-only remains explicit. EPUB, actual sibling both-order composition, publication/edition acceptance and final project acceptance stay Arc 03/project gates. P8 is closed only for the assigned HTML share, with publication typography and EPUB limits explicit.
@@ -19,3 +19,9 @@ All commits carry adjacent Codex <noreply@openai.com> and Billo AI <ai-engineeri
 ## Version History
 
 - v1.0 · 2026-12-30 · Opened Arc 02 under Duncan's same-model Autonomous authority after verified Arc 01 integration. Three usable increments retain every planned author journey and all numerical, geometry and book-wide style obligations.
+
+## Slice 01 bubble-up
+
+Computed documents/panels, automatic MathML and explicit geometry are accepted at adc7ea3 after independent package/guide replay and root's actual reader check. One refinement corrected hidden SVG titles and a mis-targeted inline test. No structural resequencing or scope change is needed. Root's mobile figure-space and equation/disclosure spacing observations are retained in Slice03, alongside measured glyph/callout work.
+
+- v1.1 · 2026-12-30 · Slice01 independently closed, its findings preserve the three-increment arc, and Slice02 opens for the complete selection/parameter contract.

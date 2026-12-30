@@ -1,11 +1,11 @@
 # Scientific figures in mdBook
 
-**Project 01 · v1.4 · Arc 01 closed locally · 30 December 2026**
+**Project 01 · v1.5 · Arc 02 active · 30 December 2026**
 
 | Field | Value |
 |---|---|
 | project | `project01-scientific-figures` |
-| status | Active project. Arc 01 closed locally at d1d0d90 after fresh composition acceptance. Arcs 02 and 03 remain unopened. |
+| status | Active project. Arc 01 integrated at d1d0d90. Arc 02 active on feature/explanatory-figures with Slice 01 independently closed at adc7ea3. Arc 03 remains unopened. |
 | depends-on | Mathscribe 0.1.0, Plotters, a compatible mdBook host and local rendering resources. EPUB and the real sibling are later integration dependencies. |
 | blocks | The illustrated Chapter 65 authoring workflow in Open Tone Harmony |
 | related | calyau/mathscribe Project 01, calyau/mdbook-mathscribe Project 01, music-comp/mdbook-fermata, cnbb/open-tone-harmony |
