@@ -203,6 +203,46 @@ fn c2_independent_domains_mathml_and_svg() {
             assert!((attr(mark, "cy") - py).abs() < 1.0);
         }
     }
+    assert!(
+        svg.lines()
+            .next()
+            .unwrap()
+            .contains("viewBox=\"0 0 960 1120\"")
+    );
+    let children: Vec<_> = svg
+        .split("<svg ")
+        .skip(2)
+        .map(|s| s.split("</svg>").next().unwrap())
+        .collect();
+    assert_eq!(children.len(), 2);
+    for (i, child) in children.iter().enumerate() {
+        assert!(child.starts_with(&format!(
+            "x=\"0\" y=\"{}\" width=\"960\" height=\"560\"",
+            i * 560
+        )));
+        let background = child
+            .find(
+                "<rect x=\"0\" y=\"0\" width=\"960\" height=\"560\" opacity=\"1\" fill=\"#FFFFFF\"",
+            )
+            .unwrap();
+        let background_end = background + child[background..].find("/>").unwrap() + 2;
+        let heading = child.find("<text x=\"28\" y=\"21\"").unwrap();
+        let plot = child.find("<line ").unwrap();
+        assert!(background_end <= heading && heading < plot);
+        assert!(child[heading..plot].contains(if i == 0 {
+            "Intervals &lt;&amp;&gt;"
+        } else {
+            "Keys"
+        }));
+        let lines: Vec<_> = child.lines().collect();
+        let ticks: Vec<_> = lines
+            .windows(2)
+            .filter(|l| l[0].starts_with("<text ") && l[0].contains("y=\"482\""))
+            .map(|l| l[1].trim())
+            .collect();
+        let expected: Vec<_> = (14..=24).map(|n| n.to_string()).collect();
+        assert_eq!(ticks, expected);
+    }
     assert!(svg.contains("Intervals &lt;&amp;&gt;"));
     assert!(svg.matches("<polyline").count() >= 2);
     assert_eq!(success(root.path(), SHARED).0, data);
@@ -226,24 +266,33 @@ fn c2_independent_domains_mathml_and_svg() {
 fn generated_inline_shared_and_changed_data() {
     let root = setup();
     let chapter = fs::read_to_string(Path::new(EXAMPLE).join("README.md")).unwrap();
-    let inline = chapter
+    let candidates: Vec<_> = chapter
         .split("```plotters\n")
-        .nth(1)
-        .unwrap()
-        .split("```")
-        .next()
-        .unwrap();
-    let (a, _, _) = success(root.path(), inline);
-    let single = "calculation='calculations/harmonics.toml'\ntype='line'\ny='column:interval'\n[equation]\nexpression='interval'";
-    let (b, _, _) = success(root.path(), single);
-    let clipped: Vec<_> = b["panels"][0]["points"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter(|p| (14.0..=24.0).contains(&xy(p).0))
-        .cloned()
+        .skip(1)
+        .filter_map(|part| part.split("```").next())
+        .filter_map(|part| toml::from_str::<toml::Value>(part).ok().map(|v| (part, v)))
+        .filter(|(_, v)| v.get("inline").is_some())
         .collect();
-    assert_eq!(a["panels"][0]["points"], json!(clipped));
+    assert_eq!(candidates.len(), 1);
+    let (inline, request) = &candidates[0];
+    assert!(request.get("inline").is_some());
+    assert!(request.get("calculation").is_none());
+    let document = request["inline"].as_str().unwrap();
+    assert!(document.contains("next(frequency_hz)"));
+    let moved = document.replace("source = \"data/c2.json\"", "source = \"../data/c2.json\"");
+    assert_ne!(document, moved);
+    fs::write(
+        root.path().join("src/study/calculations/native.toml"),
+        moved,
+    )
+    .unwrap();
+    let viewport = "\n[x]\nrange=[14,24]\ntick-step=1\n";
+    let inline_request = format!("{inline}{viewport}");
+    let single = "calculation='calculations/native.toml'\ntype='line'\ny='column:interval'\n[equation]\nexpression='interval'";
+    let (a, _, _) = success(root.path(), &inline_request);
+    let (b, _, _) = success(root.path(), &format!("{single}{viewport}"));
+    assert_eq!(a["panels"][0]["points"], b["panels"][0]["points"]);
+    assert_eq!(a["panels"][0]["domain"], b["panels"][0]["domain"]);
     assert_eq!(a["panels"][0]["mathml"], b["panels"][0]["mathml"]);
     let (ideal, _, _) = success(
         root.path(),
@@ -268,7 +317,7 @@ fn generated_inline_shared_and_changed_data() {
         .unwrap();
     row["frequency_hz"] = json!(row["frequency_hz"].as_f64().unwrap() * 1.00001);
     fs::write(path, serde_json::to_vec(&raw).unwrap()).unwrap();
-    let (changed, _, _) = success(root.path(), single);
+    let (changed, _, _) = success(root.path(), &format!("{single}{viewport}"));
     assert_ne!(b["run_identity"], changed["run_identity"]);
     let before = b["panels"][0]["points"].as_array().unwrap();
     let after = changed["panels"][0]["points"].as_array().unwrap();

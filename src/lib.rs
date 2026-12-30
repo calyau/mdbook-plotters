@@ -140,7 +140,7 @@ fn asset_digest(r: &Request, data: &[u8], style: &style::Style) -> Result<String
     identity.extend_from_slice(data);
     identity.extend_from_slice(&serde_json::to_vec(style)?);
     identity
-        .extend_from_slice(b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;svg;panels-v1");
+        .extend_from_slice(b"mdbook-plotters-0.1.0;plotters-0.3.7;mathscribe-0.1.0;svg;panels-v2");
     Ok(digest(&identity))
 }
 
@@ -156,8 +156,8 @@ fn render(f: &Figure, style: &style::Style) -> Result<String> {
         bail!("figure exceeds safe height");
     }
     let mut svg = format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{}\" height=\"{height}\">\n",
-        style.width
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{}\" height=\"{height}\" viewBox=\"0 0 {} {height}\">\n",
+        style.width, style.width
     );
     for (i, p) in f.panels.iter().enumerate() {
         let child = p.svg(style)?;
@@ -177,7 +177,14 @@ fn render(f: &Figure, style: &style::Style) -> Result<String> {
             style.ink[2],
             escape(&p.title)
         );
-        let end = child.find('>').context("invalid SVG root")? + 1;
+        // Plotters emits its opaque background first. Paint the heading over
+        // that rectangle, in the top margin above the plot area.
+        let background = child.find("<rect ").context("missing panel background")?;
+        let end = background
+            + child[background..]
+                .find("/>")
+                .context("invalid panel background")?
+            + 2;
         svg.push_str(&child[..end]);
         svg.push_str(&heading);
         svg.push_str(&child[end..]);
