@@ -1,0 +1,13 @@
+[book]
+title = "Scatter studies"
+src = "src"
+
+[preprocessor.plotters]
+command = "mdbook-plotters"
+after = ["index"]
+before = ["links"]
+renderers = ["html"]
+assets = "plotters-assets"
+allow-source-writes = false
+
+[output.html]

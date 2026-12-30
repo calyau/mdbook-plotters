@@ -1,0 +1,176 @@
+use crate::request::Request;
+use anyhow::{Context, Result, bail};
+use mathscribe::{InputSource, OrderedData};
+use plotters::prelude::*;
+use serde::Serialize;
+use sha2::{Digest, Sha256};
+
+pub(crate) fn digest(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+#[derive(Serialize)]
+pub(crate) struct Figure {
+    pub points: Vec<(i64, f64)>,
+    pub bounds: [f64; 4],
+    pub source: String,
+    pub sha256: String,
+    pub x_label: String,
+    pub y_label: String,
+}
+
+fn padded(lo: f64, hi: f64) -> Result<(f64, f64)> {
+    let span = hi - lo;
+    let pad = if span == 0.0 {
+        lo.abs().max(1.0) * 0.1
+    } else {
+        span * 0.08
+    };
+    let (a, b) = (lo - pad, hi + pad);
+    if !a.is_finite() || !b.is_finite() || !(b - a).is_finite() || b <= a {
+        bail!("numeric domain is too large or too small to plot safely");
+    }
+    Ok((a, b))
+}
+
+impl Figure {
+    pub fn read(r: &Request, logical: &str, bytes: &[u8]) -> Result<Self> {
+        let input = InputSource::new(logical, "raw-v1", "json", bytes)?;
+        let data = OrderedData::from_json(input, &r.records, r.x.field(), None)
+            .with_context(|| format!("x field {} must be a unique integer ordering key; explicit order-by support is planned", r.x.field()))?;
+        if data.is_empty() {
+            bail!("scatter series is empty");
+        }
+        let points = data
+            .rows()
+            .iter()
+            .map(|row| Ok((row.coordinate(), row.number(r.y.field())?)))
+            .collect::<Result<Vec<_>, mathscribe::DataError>>()
+            .with_context(|| format!("invalid y field {}", r.y.field()))?;
+        let xlo = points
+            .iter()
+            .map(|p| p.0 as f64)
+            .fold(f64::INFINITY, f64::min);
+        let xhi = points
+            .iter()
+            .map(|p| p.0 as f64)
+            .fold(f64::NEG_INFINITY, f64::max);
+        let ylo = points.iter().map(|p| p.1).fold(f64::INFINITY, f64::min);
+        let yhi = points.iter().map(|p| p.1).fold(f64::NEG_INFINITY, f64::max);
+        let (xlo, xhi) = if xlo == xhi {
+            (xlo - 1.0, xhi + 1.0)
+        } else {
+            padded(xlo, xhi)?
+        };
+        let (ylo, yhi) = padded(ylo, yhi)?;
+        Ok(Self {
+            points,
+            bounds: [xlo, xhi, ylo, yhi],
+            source: logical.into(),
+            sha256: digest(bytes),
+            x_label: r.x.label().into(),
+            y_label: r.y.label().into(),
+        })
+    }
+
+    pub fn svg(&self) -> Result<String> {
+        let [xl, xh, yl, yh] = self.bounds;
+        let offset =
+            if xl.abs().max(xh.abs()) > 1_000_000.0 && xh - xl < xl.abs().max(xh.abs()) * 0.0001 {
+                self.points[0].0 as f64
+            } else {
+                0.0
+            };
+        let x_label = if offset == 0.0 {
+            self.x_label.clone()
+        } else {
+            format!("{} (offset {offset:.0})", self.x_label)
+        };
+        let y_offset =
+            if yl.abs().max(yh.abs()) > 1_000_000.0 && yh - yl < yl.abs().max(yh.abs()) * 0.0001 {
+                self.points[0].1
+            } else {
+                0.0
+            };
+        let y_label = if y_offset == 0.0 {
+            self.y_label.clone()
+        } else {
+            format!("{} (offset {y_offset:e})", self.y_label)
+        };
+        let mut svg = String::new();
+        {
+            let root = SVGBackend::with_string(&mut svg, (960, 560)).into_drawing_area();
+            root.fill(&WHITE).context("fill SVG")?;
+            let mut chart = ChartBuilder::on(&root)
+                .margin(28)
+                .margin_right(38)
+                .x_label_area_size(60)
+                .y_label_area_size(95)
+                .build_cartesian_2d(
+                    (xl - offset)..(xh - offset),
+                    (yl - y_offset)..(yh - y_offset),
+                )
+                .context("create axes")?;
+            chart
+                .configure_mesh()
+                .x_desc(x_label.as_str())
+                .y_desc(y_label.as_str())
+                .axis_desc_style(
+                    ("Arial, Helvetica, sans-serif", 22)
+                        .into_font()
+                        .color(&BLACK),
+                )
+                .label_style(
+                    ("Arial, Helvetica, sans-serif", 19)
+                        .into_font()
+                        .color(&BLACK),
+                )
+                .axis_style(BLACK)
+                .max_light_lines(0)
+                .bold_line_style(RGBColor(218, 218, 218))
+                .x_label_formatter(&|v| {
+                    if v.fract().abs() < 1e-9 {
+                        format!("{v:.0}")
+                    } else {
+                        format!("{v:.3}")
+                            .trim_end_matches('0')
+                            .trim_end_matches('.')
+                            .to_owned()
+                    }
+                })
+                .y_label_formatter(&|v| {
+                    if v.abs() >= 10_000.0 || (v.abs() > 0.0 && v.abs() < 0.001) {
+                        format!("{v:.5e}")
+                    } else {
+                        format!("{v:.5}")
+                            .trim_end_matches('0')
+                            .trim_end_matches('.')
+                            .to_owned()
+                    }
+                })
+                .x_labels(10)
+                .y_labels(8)
+                .draw()
+                .context("draw axes")?;
+            if yl < 0.0 && yh > 0.0 {
+                chart
+                    .draw_series(std::iter::once(PathElement::new(
+                        vec![(xl - offset, -y_offset), (xh - offset, -y_offset)],
+                        RGBColor(95, 95, 95).stroke_width(2),
+                    )))
+                    .context("draw zero reference")?;
+            }
+            chart
+                .draw_series(self.points.iter().map(|&(x, y)| {
+                    Circle::new(
+                        (x as f64 - offset, y - y_offset),
+                        6,
+                        ShapeStyle::from(&RGBColor(0, 90, 105)).filled(),
+                    )
+                }))
+                .context("draw scatter marks")?;
+            root.present().context("finish SVG")?;
+        }
+        Ok(svg)
+    }
+}

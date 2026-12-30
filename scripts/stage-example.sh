@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+usage() { echo "Usage: bash scripts/stage-example.sh [--mdbook PATH] [--output NEW_DIRECTORY]" >&2; }
+host=mdbook
+output=
+while (($#)); do
+  case "$1" in
+    --mdbook) (($# >= 2)) || { usage; exit 2; }; host=$2; shift 2 ;;
+    --output) (($# >= 2)) || { usage; exit 2; }; output=$2; shift 2 ;;
+    *) usage; exit 2 ;;
+  esac
+done
+repo=$(cd "$(dirname "$0")/.." && pwd)
+if [[ -z "$output" ]]; then
+  output=$(mktemp -d "${TMPDIR:-/tmp}/plotters-study.XXXXXX")
+else
+  [[ ! -e "$output" ]] || { echo "Output must be a new directory" >&2; exit 1; }
+  mkdir -p "$output"
+fi
+output=$(cd "$output" && pwd)
+cp -R "$repo/examples/raw-scatter/." "$output/"
+sed 's/allow-source-writes = false/allow-source-writes = true/' "$output/book.toml" > "$output/book.toml.tmp"
+mv "$output/book.toml.tmp" "$output/book.toml"
+echo "Staged book: $output"
+"$host" build "$output"
+echo "HTML: $output/book/index.html"

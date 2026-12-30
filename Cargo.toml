@@ -1,0 +1,21 @@
+[package]
+name = "mdbook-plotters"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Local scientific scatter figures for mdBook"
+license = "MIT"
+readme = "README.md"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+mdbook-preprocessor = "=0.5.4"
+mathscribe = "=0.1.0"
+plotters = { version = "=0.3.7", default-features = false, features = ["svg_backend"] }
+pulldown-cmark = "=0.13.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"
+tempfile = "3"
+toml = "0.8"

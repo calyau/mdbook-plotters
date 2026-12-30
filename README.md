@@ -1,2 +1,112 @@
 # mdbook-plotters
-An mdbook plugin for rendering Rust library `plotters` blocks in Markdown books
+
+A local mdBook preprocessor for raw scatter plots. It targets mdBook 0.5.4
+HTML and uses Mathscribe 0.1.0 to validate and order JSON observations.
+Plotters draws the SVG. Each figure includes a complete values table and
+a downloadable JSON projection.
+
+## Install and try
+
+Install Rust 1.95 or newer and mdBook 0.5.4. From this checkout run
+
+```sh
+cargo install --path . --locked
+bash scripts/stage-example.sh --mdbook /path/to/mdbook
+```
+
+The script prints the staged book and HTML paths. Its optional
+`--output NEW_DIRECTORY` selects a new directory. Supply an mdBook 0.5.4
+executable with `--mdbook` or put it on PATH. The staged copy enables
+generated writes. The checked-in example leaves them disabled.
+
+## Add a figure to a book
+
+Put this configuration in `book.toml` when you intend to allow generated
+files beside your chapters.
+
+```toml
+[preprocessor.plotters]
+command = "mdbook-plotters"
+after = ["index"]
+before = ["links"]
+renderers = ["html"]
+assets = "plotters-assets"
+allow-source-writes = true
+```
+
+For a chapter at `src/study/README.md` and data at
+`src/study/data/c2.json`, write
+
+````markdown
+```plotters
+source = "data/c2.json"
+records = "series"
+type = "scatter"
+x = "partial"
+y = "deviation_cents"
+```
+````
+
+`records` identifies the array of objects using a dotted path. Use `""`
+for a root array. Both axes accept a dotted field path or a table with
+`field` and an optional `label`. For example,
+
+````markdown
+```plotters
+source = "data/c2.json"
+records = "series"
+type = "scatter"
+x = { field = "partial", label = "Partial number" }
+y = { field = "deviation_cents", label = "Deviation (cents)" }
+caption = "C2 partials and their deviations from the nearest piano key."
+alt = "Scatter of C2 partial number against deviation in cents."
+```
+````
+
+X is the unique integer ordering coordinate, written as a JSON integer
+token. Fractional or repeated X needs the later explicit order-by profile.
+Y must be finite and numeric in every row. Mathscribe limits the input to
+1 MiB and 4096 records, and checks paths, duplicate keys and numeric
+conversions. Rows are sorted by X. Values in the table retain round-trip
+precision. Captions, alternative text and labels are literal text.
+
+Paths are relative to the original chapter file. A path such as
+`../data/observations.json` is valid when it remains within the book source.
+To keep data outside the published source tree, add book-local directories
+under `data-dirs = ["private-data"]` in the preprocessor table and reference
+them relative to the chapter. The generated projection contains the plotted
+values and logical source name, so those remain public. Absolute paths,
+remote URLs and escaping symlinks are rejected.
+
+The asset directory is reserved for generated files. Builds reuse matching
+owned files and leave earlier immutable versions in place. A failed build
+can leave an incomplete reservation after an I/O error. Inspect the
+`.owner`, SVG and JSON together before manually removing an incomplete
+reservation. Never remove unrelated files. Use a staged copy for a
+read-only author tree. Avoid concurrent writers to the same source tree.
+
+## Fonts and limits
+
+SVG text requests Arial, Helvetica and the platform sans-serif fallback.
+Install Arial or Helvetica using your operating system's licensed font
+installer, or provision Liberation Sans and configure the system's Arial
+substitution to use it. Verify the installed family with the system font
+manager and inspect the SVG in the target browser. Font selection can
+vary by browser. This profile provides fixed 960 × 560 SVG figures.
+Named themes, other plot types, explicit geometry, calculations and EPUB
+belong to later work. Fences introduced by a later mdBook include are
+outside this profile. To show a literal include in a code example, prefix
+the opening braces with a backslash to protect it from mdBook's links pass.
+
+## Development
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --all-features
+cargo doc --no-deps
+cargo package --locked
+```
+
+The example data's origin and checksum are in
+[the fixture attribution](examples/raw-scatter/src/study/data/ATTRIBUTION.md).
