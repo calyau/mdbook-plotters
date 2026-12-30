@@ -980,3 +980,98 @@ fn callout_boxes_enclose_actual_glyph_ink_with_padding() {
         );
     }
 }
+
+fn pair_disclosure(html: &str) -> &str {
+    html.split("<details><summary>Selected pair (full precision)</summary>")
+        .nth(1)
+        .unwrap()
+        .split("</details>")
+        .next()
+        .unwrap()
+}
+
+#[test]
+fn pair_results_are_complete_in_reader_text() {
+    let root = setup();
+    let labelled = "{first} and {next:partial} share {field:midi.name}";
+    let default = SHARED.replace(&format!("label = \"{labelled}\""), "");
+    let (data, _, html) = success(root.path(), &default);
+    assert_eq!(
+        data["panels"][1]["annotations"][0]["label"],
+        "Coordinates 22 and 23"
+    );
+    assert_eq!(
+        data["panels"][1]["annotations"][0]["endpoints"],
+        json!([[22., 90.], [23., 90.]])
+    );
+    assert!(html.contains("<p>Coordinates 22 and 23</p>"));
+    let table = pair_disclosure(&html);
+    assert!(table.contains("<tr><td>22</td><td>90</td></tr>"));
+    assert!(table.contains("<tr><td>23</td><td>90</td></tr>"));
+
+    let literal = SHARED.replace(labelled, "Same key");
+    let (custom, _, html) = success(root.path(), &literal);
+    assert_eq!(
+        custom["panels"][1]["annotations"][0]["endpoints"],
+        data["panels"][1]["annotations"][0]["endpoints"]
+    );
+    assert_eq!(html.matches("<p>Same key</p>").count(), 1);
+    assert_eq!(pair_disclosure(&html), table);
+
+    let (_, _, html) = success(root.path(), SHARED);
+    assert_eq!(html.matches("<p>22 and 23 share F♯6</p>").count(), 1);
+    assert_eq!(pair_disclosure(&html), table);
+
+    let (clipped, svg, html) = success(root.path(), &format!("{literal}\n[x]\nrange=[14,22]"));
+    assert_eq!(clipped["panels"][1]["annotations"][0]["status"], "clipped");
+    assert_eq!(
+        clipped["panels"][1]["annotations"][0]["endpoints"],
+        data["panels"][1]["annotations"][0]["endpoints"]
+    );
+    assert!(html.contains("<p>Same key. Outside the plotted range.</p>"));
+    assert!(pair_disclosure(&html).contains("<tr><td>23</td><td>90</td></tr>"));
+    assert!(!svg.contains("stroke-width=\"24\""));
+
+    let no_match = r#"variant="fast"
+calculation="calculations/population.toml"
+type="line"
+y="column:rate"
+[[annotate]]
+selection="slow"
+highlight="pair"
+label="No slow pair"
+"#;
+    let (data, _, html) = success(root.path(), no_match);
+    assert_eq!(data["panels"][0]["annotations"][0]["endpoints"], json!([]));
+    assert!(html.contains("No matching result. No slow pair"));
+    assert!(!html.contains("Selected pair (full precision)"));
+}
+
+#[test]
+fn irregular_default_pair_uses_actual_next_coordinate() {
+    let root = setup();
+    let dir = root.path().join("src/study/calculations");
+    let doc = fs::read_to_string(dir.join("population.toml"))
+        .unwrap()
+        .replace("step = 1", "")
+        .replace("rate < threshold", "sample == 2");
+    fs::write(dir.join("irregular.toml"), doc).unwrap();
+    fs::write(dir.join("population.json"),r#"[{"sample":9,"day":4,"count":80},{"sample":2,"day":0,"count":10},{"sample":5,"day":1,"count":20}]"#).unwrap();
+    let request = r#"calculation="calculations/irregular.toml"
+type="line-points"
+y="field:count"
+[[annotate]]
+selection="slow"
+highlight="pair"
+"#;
+    let (data, _, html) = success(root.path(), request);
+    assert_eq!(
+        data["panels"][0]["annotations"][0]["endpoints"],
+        json!([[2., 10.], [5., 20.]])
+    );
+    assert!(html.contains("<p>Coordinates 2 and 5</p>"));
+    let table = pair_disclosure(&html);
+    assert!(table.contains("<tr><td>2</td><td>10</td></tr>"));
+    assert!(table.contains("<tr><td>5</td><td>20</td></tr>"));
+    assert!(!table.contains("<td>3</td>"));
+}

@@ -159,6 +159,7 @@ fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> Result<String> {
         }
         for a in &p.annotations {
             let label = escape(a.label.trim());
+            let pair = a.highlight == "pair" && a.endpoints.len() == 2;
             match a.status.as_str() {
                 "clipped" => {
                     let coordinates = a
@@ -167,12 +168,26 @@ fn html(r: &Request, f: &Figure, svg: &str, data: &str) -> Result<String> {
                         .map(|(x, _)| x.to_string())
                         .collect::<Vec<_>>()
                         .join(" and ");
-                    out.push_str(&format!(
-                        "<p>{label}. Outside the plotted range. Coordinates {coordinates}.</p>"
-                    ));
+                    if pair {
+                        out.push_str(&format!("<p>{label}. Outside the plotted range.</p>"));
+                    } else {
+                        out.push_str(&format!(
+                            "<p>{label}. Outside the plotted range. Coordinates {coordinates}.</p>"
+                        ));
+                    }
                 }
                 "no-match" => out.push_str(&format!("<p>No matching result. {label}</p>")),
                 _ => out.push_str(&format!("<p>{label}</p>")),
+            }
+            if pair {
+                out.push_str(&format!(
+                    "<details><summary>Selected pair (full precision)</summary>\n<table><thead><tr><th scope=\"col\">{}</th><th scope=\"col\">{}</th></tr></thead><tbody>\n",
+                    escape(&p.x_label), escape(&p.y_label)
+                ));
+                for (x, y) in &a.endpoints {
+                    out.push_str(&format!("<tr><td>{x}</td><td>{y}</td></tr>\n"));
+                }
+                out.push_str("</tbody></table>\n</details>\n");
             }
         }
         out.push_str("</section>\n");

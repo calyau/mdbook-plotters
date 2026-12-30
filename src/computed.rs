@@ -279,13 +279,18 @@ pub(crate) fn project(r: &Request, context: &ProjectContext<'_>) -> Result<Figur
                         .selection(&a.selection)
                         .with_context(|| format!("unknown selection {}", a.selection))?;
                     let matched = selection.first().is_some();
-                    let label = labels::resolve(
-                        a.label.as_deref().unwrap_or("{first}"),
-                        &run,
-                        Some(&a.selection),
-                        matched,
-                    )?;
                     let highlight = a.highlight.clone().unwrap_or_else(|| "point".into());
+                    let default_pair = a.label.is_none() && highlight == "pair" && matched;
+                    let mut label = if default_pair {
+                        String::new()
+                    } else {
+                        labels::resolve(
+                            a.label.as_deref().unwrap_or("{first}"),
+                            &run,
+                            Some(&a.selection),
+                            matched,
+                        )?
+                    };
                     let shade = a.shade.is_some();
                     let mut endpoints = Vec::new();
                     let mut status = "no-match";
@@ -319,6 +324,9 @@ pub(crate) fn project(r: &Request, context: &ProjectContext<'_>) -> Result<Figur
                                 .is_none_or(|[lo, hi]| *x >= lo as f64 && *x <= hi as f64)
                         });
                         status = if visible { "visible" } else { "clipped" };
+                    }
+                    if default_pair {
+                        label = format!("Coordinates {} and {}", endpoints[0].0, endpoints[1].0);
                     }
                     annotations.push(Annotation {
                         selection: a.selection.clone(),
