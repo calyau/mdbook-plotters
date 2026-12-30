@@ -10,7 +10,7 @@ CDC inspected the current request/computed/figure/lib flow and pinned public run
 
 - 2026-12-30 · cc-prompt.md · initial assignment, active. Current assignment is cc-prompt.md. Five refinement passes remain the cap. CC owns source/index and this slice closing-report.md until explicit return. CDC suspends planning writes.
 
-- 2026-12-30 · cc-prompt.md returned at fec8791, independent review reproduced34 tests but found unknown no-match bindings accepted and computed reader tables ignoring precision.
+- 2026-12-30 · cc-prompt.md returned at fec8791, independent review reproduced 34 tests but found unknown no-match bindings accepted and computed reader tables ignoring precision.
 - 2026-12-30 · cc-prompt-iteration01.md issued, first refinement, active. Current assignment is cc-prompt-iteration01.md. Initial prompt/report remain preserved. No arc resequencing or scope change is required.
 
 - 2026-12-30 · cc-prompt-iteration01.md accepted at ecb5aa5 after independent 37-test, package and installed-host reproduction. Both findings resolved. Current accepted assignment is cc-prompt-iteration01.md. Ownership returned to CDC.

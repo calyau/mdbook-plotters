@@ -1,6 +1,6 @@
 # Arc 02 · Explanatory figures
 
-**Awaiting fresh composition · v1.3 · 30 December 2026**
+**Closed locally · v1.4 · 30 December 2026**
 
 Deliver inline and shared Mathscribe documents, finite generated series, aligned panels, automatic native MathML, reference lines, named selections and pair annotations, explicit geometry and a shipped HTML exercise book. Preserve the complete project design and exercise matrix, P2/P7/P8 and Duncan's P10 book-wide style decision. Arc 01 is integrated on main d1d0d907200f74390d64b81d0e91014fc6ac0605. Arc 02 source branch is feature/explanatory-figures. No main edit, push, merge, release, sibling mutation or Arc 03 execution is authorized.
 
@@ -42,3 +42,12 @@ Book-root themes, exact precedence, selected-font identity, measured aligned typ
 The final capability still needs the separately selected no-history composition reviewer. The arc closing report records the assembled contract and pending A1–A6 gate. Project P2/P7/P10 and the HTML share of P8 have proposed evidence but are not independently arc-accepted until that verdict. EPUB, real sibling composition, publication and Duncan's project acceptance retain their original gates. No Arc 03 is opened.
 
 - v1.3 · 2026-12-30 · Slice 03 independently closed. Three planned increments are locally complete and fresh arc composition is pending.
+
+
+## Fresh composition and local closure
+
+Separate no-history reviewer /root/cdc02/composition, selected OpenAI gpt-6.1-sol high, independently accepts all A1–A6 at 86db201c8dedf670dd8c0c7b634421659ae1e2f6. It inspected all changed paths and records, freshly passed 49 tests and the full package gates, installed its own extracted package outside source ancestry and exercised the complete actual-host author/edit/style/geometry matrix. Its attributed cdc-verification.md records the methods, recoveries and reader limits. No blocking finding or source remediation remains.
+
+All three planned increments, arc rows and retrospectives are complete. P2/P7/P10 close locally and P8 records its accepted HTML share while retaining publication/edition work. No new arc or resequencing is needed. Main remains d1d0d90. The authorized local endpoint is complete, with no new push, merge, release, sibling change or Arc 03 execution.
+
+- v1.4 · 2026-12-30 · Fresh independent composition accepted all six arc rows. Project bubble-up and local closure are synchronized.

@@ -1,11 +1,11 @@
 # Scientific figures in mdBook
 
-**Project 01 · v1.5 · Arc 02 active · 30 December 2026**
+**Project 01 · v1.6 · Arc 02 closed locally · 30 December 2026**
 
 | Field | Value |
 |---|---|
 | project | `project01-scientific-figures` |
-| status | Active project. Arc 01 integrated at d1d0d90. Arc 02 active on feature/explanatory-figures with all three slices independently closed at 86db201 and fresh arc composition pending. Arc 03 remains unopened. |
+| status | Active project. Arc 01 integrated at d1d0d90. Arc 02 independently closed at 86db201 on feature/explanatory-figures after fresh composition. Arc 03 remains unopened. |
 | depends-on | Mathscribe 0.1.0, Plotters, a compatible mdBook host and local rendering resources. EPUB and the real sibling are later integration dependencies. |
 | blocks | The illustrated Chapter 65 authoring workflow in Open Tone Harmony |
 | related | calyau/mathscribe Project 01, calyau/mdbook-mathscribe Project 01, music-comp/mdbook-fermata, cnbb/open-tone-harmony |
@@ -17,11 +17,11 @@ When do neighbouring harmonics of C2 first lie less than a semitone apart? When 
 
 Panel A plots the interval to the next harmonic at the **lower** partial number. Panel B plots the supplied MIDI number at **each** partial. At 100 cents the first pair in A is 17–18, measuring 98.95 cents. Edit one value to 90 and it becomes 19–20, measuring 88.80 cents. B still highlights 22–23 at F♯6, MIDI 90. Crossing an interval threshold and rounding to a key are different operations. Neither measures an auditory limit.
 
-**Readiness.** A temporary Rust consumer compiled with the [published Mathscribe 0.1.0](https://crates.io/crates/mathscribe/0.1.0), Plotters, resvg and mdbook-preprocessor. It produced the two-panel study and ran again offline. A disposable book exercised SVG and PNG placement. [Design and rehearsal](design.md) separates what ran from what the plugin must still do. The renderer, Markdown parser and asset lifecycle are the main work ahead.
+**Opening rehearsal.** A temporary Rust consumer compiled with the [published Mathscribe 0.1.0](https://crates.io/crates/mathscribe/0.1.0), Plotters, resvg and mdbook-preprocessor. It produced the two-panel study and ran again offline. A disposable book exercised SVG and PNG placement. [Design and rehearsal](design.md) separates what ran from what the plugin must still do. The accepted Arc 01 and Arc 02 implementations now deliver the renderer, Markdown parser, host/asset lifecycle and HTML explanatory workflow. Publication and actual sibling composition remain later gates.
 
 ## Three author journeys
 
-The raw scatter form is supported by the accepted Arc 01 implementation. Inline and shared computed forms below remain **proposed TOML syntax** for Arc 02. Each is a complete figure request for its example layout. No Rust, shell command or arbitrary expression in a label. [Design](design.md#the-fence-contract) defines the options, defaults and errors.
+All three forms below are supported by the independently accepted Arc 02 implementation. Each is a complete figure request for its example layout and has been replayed verbatim through an independent installed package. No Rust, shell command or arbitrary expression in a label. [Design](design.md#the-fence-contract) defines the options, defaults and errors.
 
 ### 1. Plot two supplied columns
 
@@ -178,3 +178,14 @@ Duncan requested “Fantastic!! :-D Okay, let's merge to main and then push main
 The exact Arc 01 assignments continue, CDC OpenAI gpt-6.1-sol high, CC OpenAI gpt-6-luna high fork_turns none, fresh arc reviewer OpenAI gpt-6.1-sol high fork_turns none. The [Arc 02 plan](arc02-explanatory-figures/arc-plan.md) records stable ownership, complete scope and three usable increments. P2/P7/P10 and the HTML share of P8 are retained without silent scope loss. P3/P4/P5/P9 and the publication/EPUB share of P8 remain later gates.
 
 - v1.5 · 2026-12-30 · Opened Arc 02 after completed authorized Arc 01 integration and push. Retained original roadmap and exact selected models/settings, with local-only endpoint.
+
+
+## Arc 02 local outcome
+
+Native inline/shared calculations, generated series, aligned independent panels, automatic MathML, references, global named selections and complete pair results, explicit geometry and public book-root themes are accepted at 86db201c8dedf670dd8c0c7b634421659ae1e2f6 on feature/explanatory-figures. The [fresh independent composition record](arc02-explanatory-figures/cdc-verification.md) accepts all six arc rows after its own package/install and complete author/edit/style replay. All 49 tests, strict clippy, formatting, docs and verified packaging pass. All three exact author fences above work. The shipped scientific-figures book includes unrelated population and explicit geometry examples, named style inheritance and locally provisioned measured glyphs.
+
+P2/P7/P10 are done locally. The HTML share of P8 is accepted with attributed actual WebKit desktop/phone checks, while P8 remains open for publication/edition work. P1/P6 retain Arc 01 acceptance. P3/P4/P5/P9, actual EPUB packaging/reader, light/dark/print, OTH helper compatibility, real sibling composition in both orders and Duncan's project acceptance retain their original later gates. The three-arc roadmap remains intact, no new arc or resequencing is needed and Arc 03 is not opened.
+
+The authorized endpoint is clean local source/planning commits with complete independent verification and retrospectives. Protected main remains d1d0d907200f74390d64b81d0e91014fc6ac0605. No new push, merge, release, publication or sibling mutation followed the Arc 02 assignment.
+
+- v1.6 · 2026-12-30 · Arc 02 closed locally after fresh independent composition. P2/P7/P10 and the assigned HTML share of P8 are reconciled, with all publication and project gates preserved.
