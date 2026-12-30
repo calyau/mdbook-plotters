@@ -1,0 +1,67 @@
+# Slice 03 implementation return
+
+## Assignment and state
+
+The active assignment is cc-prompt.md for Book-wide styles and measured typography. Source began clean at ecb5aa51489273cc18e913624a55142c631f823e on feature/explanatory-figures. The proposed delivery is c4d9db2e0e0978811e6664b3218bf2a2ac9d3011 on the same branch. Source and index are clean. The commit contains adjacent Codex and Billo AI co-author trailers in one paragraph, verified through git's parsed trailers. No planning commit, push, merge, main, release, sibling or Arc 03 action occurred.
+
+## Intake and readback
+
+The full current prompt, slice plan and ledger, parent arc plan and ledger, project design and ledger, planning AGENTS.md and Slice 02 verification and retrospective were read. The project plan sections on the three author journeys, definition of done, book-wide styles and Arc 02 authority were read. The initial combined output was truncated and bounded reads recovered the required text. The predecessor's late-intake limitation and its precision-literal discrepancy remain in the historical record.
+
+The collaboration framework, project management guide, CC engineering intake and Rust contracts were consulted, including EH-01, EH-05, EH-06, ID-05, AP-01 and AP-02. The preflight was sent to CDC before source mutation. The current configuration, request, style, rendering, computation, HTML, assets, tests, guide and staging code were inspected. The cached fontdb 0.23 query, face-data and file-loading APIs, rustybuzz 0.20.1 face, buffer, shaping and position APIs, ttf-parser 0.25.1 glyph and bounds APIs, and resvg/usvg 0.46 parsing, font database, bounds and rendering APIs were consulted.
+
+Separate numerical queries checked the pinned C2 projection and its 33 supplied rows, 32 adjacent intervals, first crossings and supplied repeated keys. The final row has no successor interval. The population and generated fixtures were inspected separately. The bundled Latin Modern Math font has the required music symbols, Greek and accented glyphs. Real shaping and glyph metrics were checked against the C2 labels. Its bytes and both complete license texts are preserved with provenance and SHA-256. Source and example copies have font SHA-256 6075562b771f8b82f0c179e363389684f2dd09de30038269e2628e504bd7be0f. Fixture data and calculation files have no changes from the baseline.
+
+## Proposed row dispositions
+
+All rows are proposed done pending CDC's independent verification.
+
+| Row | Status | Evidence |
+|---|---|---|
+| T1 | done | Strict book-root catalogue and request selection implement explicit figure, book default, then built-in precedence. tests/themes.rs exercises two nested inheritors, an explicit alternative, fallback, relocation and a second absolute root. Missing configured files and names, unsafe paths and escaping symlinks, invalid keys, colors, dimensions, weights and missing glyphs fail before installation. |
+| T2 | done | Resolved values and the actual font fingerprint enter identity. Editing the selected style or font changes only its inheritors. Editing an unused style and moving the catalogue preserve the outputs. The alternative stays byte and identity stable. Scientific panel values and run identity remain unchanged by presentation edits. The separate host replay confirms these effects. |
+| T3 | done | Shared measured left boundary and aligned X rectangles preserve independent Y bounds. Existing actual SVG mark-coordinate, paint-order, viewBox, extreme-number and exact-tick oracles pass. Outlined text uses the same shaped face as measurement. Actual glyph bounds clear X ticks and center Y labels. All ten supplied C2 key names fit. Actual resvg rendering of the final host SVG produces the review raster. |
+| T4 | done | Deterministic bounded callouts reserve marks, curves, references, other labels and leaders. A keyed note preserves unplaceable labels. Tests exercise reference keys and patterns, long-label rejection and fallback, and actual final glyph descent. Footer padding uses measured ink for the selected face. A deepest-glyph test exceeds the fixed allowance. Root's actual WebKit check of the complete preview found 242 outline groups without clipping or pairwise label intersections. |
+| T5 | done | Reader prose, native MathML, complete tables, result labels, literal alt and captions, direct SVG/JSON links and scoped mobile spacing are shipped. The native shared fence, explicit quiet theme, nested inheritance, raw five-line lesson, inline and generated calculations, population/no-match, ideal 128/127 and Tonnetz examples build. The guide explains local fonts, editing the base style, explicit overrides and contained catalogue relocation. |
+| T6 | done | The verified package was extracted and installed offline into an independent prefix. Its stage script built 11 figures through the actual mdBook 0.5.4 host. A read-only packaged example retained all 30 byte/mode entries. Independent original/repeat and separate data, parameter, equation, precision, theme and font edits passed. Invalid theme input failed without new assets. All figure links, SVG viewBoxes, JSON and font hashes were checked. |
+
+## Gates and review paths
+
+Cargo fmt --check, cargo clippy --offline --locked --all-targets --all-features -- -D warnings, cargo test --offline --locked --all-features, cargo doc --offline --locked --no-deps and cargo package --offline --locked passed. The final suite has 45 passing tests and zero failures. Package verification compiled the 61-file archive. Its SHA-256 is a2437b26102ee34729182b7c76281a7606d9f8f46274e1135974508bff414c5e.
+
+The isolated package, installation and staged host are under /private/tmp/plotters-s03-package.TPRLLB. The real host is /Users/oubiwann/lab/music-comp/mdbook-fermata/.tools/bin/mdbook.
+
+Final packaged HTML chapter
+/private/tmp/plotters-s03-package.TPRLLB/staged-book/book/study/index.html
+
+Final two-panel SVG
+/private/tmp/plotters-s03-package.TPRLLB/staged-book/src/study/plotters-assets/scatter-8fa00b357c2c998958c7e5b69b55a9e4a8f7f8e01df6bc53ef0e6810bc532513.svg
+
+Exact SVG rendered by resvg to 1050 × 1154 pixels
+/private/tmp/plotters-s03-final-main.png
+
+The packaged host replay was run from /private/tmp/plotters-s03-host-replay.py. Original and repeated builds yielded identical 11 figure identities and contents. A frequency perturbation changed six figures, a threshold edit and equation edit each changed three, and a precision edit changed one. The selected theme and font edits each changed ten figures while the explicit quiet figure stayed unchanged. Numerical panels and run identity were unchanged for those presentation edits. Every edit was restored and checked against the baseline. The invalid theme build produced no new source assets.
+
+## Failures and limits
+
+Focused theme tests initially omitted required raw fields and compared identities across different logical source paths. The corrected test compares appearance across nested sources and identity under equivalent roots. The first layout regression selected Y ticks with an overly narrow X-coordinate tolerance. Actual SVG anchors established the proper tolerance. Clippy requested a collapsed conditional, which was corrected.
+
+The first root WebKit review found X tick ink too close to the baseline and Y labels above their gridlines. The outline conversion now accounts for actual ink bounds and leaves clear X spacing. Reference keys were added to standalone SVGs. Root confirmed the main C2 case. A subsequent full-example review found the population fallback note clipped at the bottom. The footer now reserves measured descent plus margin, with an actual-glyph regression. Root rechecked the complete preview successfully. The final measured padding also handles deeper glyphs in provisioned fonts.
+
+The staged edit replay initially replaced the shared palette color in both themes. Restricting that edit to the selected theme made the independence check discriminating. The resource audit initially counted mdBook's favicon as a figure. Restricting the audit to figure resources passed. Byte-exact upstream license files contain trailing whitespace, so the staged whitespace check excluded those two license copies while checking all other changes. License bytes were preserved.
+
+The source uses portable glyph outlines with inspectable text and bounds, rather than browser font substitution. The shipped output is HTML with SVG and JSON. PNG scale is validated for later use and the raster is verification evidence only. EPUB and actual sibling composition remain later gates.
+
+## Bubble-up to the arc
+
+1. The final planned style increment is proposed complete at c4d9db2e0e0978811e6664b3218bf2a2ac9d3011. Authors can share a book style, override it per figure and rely on measured portable typography and accessible results.
+2. No structural resequencing is needed. The separate fresh arc reviewer should verify composition across the completed increments. The actual reader review exposed and resolved two distinct layout findings.
+3. The specified-versus-delivered diff covers T1 precedence and validation, T2 effective identity and isolation, T3 measured aligned geometry and real glyphs, T4 bounded labels and fallback, T5 reader prose and complete examples, and T6 offline package and real-host replay. The private layout and outline implementation follows the permitted proportional route. No numerical policy or public scientific grammar changed. EPUB, sibling both-order composition and publication remain outside this increment.
+
+## Supporting artifact inventory
+
+No durable supporting artifacts were added under artifacts/. Fonts, licenses, examples, guide and tests are source deliverables. Temporary package, replay, HTML, SVG and raster paths are given above.
+
+## Ownership return
+
+CC explicitly releases source/index and this closing-report.md to CDC now. No further source or planning edits will be made under this assignment. All six rows await independent verification.

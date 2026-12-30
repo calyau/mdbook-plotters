@@ -11,3 +11,6 @@ Artifacts are not expected routinely. A concrete unmet review need may use this 
 ## Assignment history
 
 - 2026-12-30 · cc-prompt.md · initial assignment, active. Current assignment is cc-prompt.md. Five refinement passes is the cap. CC owns source/index and this closing-report.md until explicit return. CDC suspends planning writes.
+
+- 2026-12-30 · cc-prompt.md returned at c4d9db2. Independent review reproduced 45 tests, package/install and the real book, while confirming two additional vertical-metric witnesses beyond the successful default/compact reader cases.
+- 2026-12-30 · cc-prompt-iteration01.md issued, first refinement, active. Current assignment is cc-prompt-iteration01.md. Preserve the complete original report and successful reader evidence. No scope or structural change is required.
