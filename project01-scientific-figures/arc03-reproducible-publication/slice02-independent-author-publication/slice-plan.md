@@ -1,6 +1,6 @@
 # Slice 02 · Independent author publication
 
-**Open · v1.1 · 30 December 2026**
+**Open · v1.2 · 30 December 2026**
 
 Finish the packaged author workflow and composition promised by Arc 03. An independently installed author follows the complete guide, builds every shipped standalone journey offline after provisioning and pairs the real sibling in both supported process orders. Normalize shared publication identity while preserving physical read/containment and private input attribution. Deliver a small complete paired example with a root-level first chapter, all local resources and one explicit publication step. Complete actual helper controls and full edition inventories/reader handoff.
 
@@ -18,7 +18,7 @@ CDC readiness is complete from inspected computed.rs Resolver/project, lib.rs si
 
 ## Assignment history
 
-Initial assignment cc-prompt.md was started and is preserved. Current assignment cc-prompt-iteration01.md, first follow-up, active. Issued 30 December 2026 on 5ddc2e5 plus explicitly held dirty computed.rs, lib.rs, stage-example.sh and untracked examples/paired-figures. No source commit or index changes existed at the clarification handoff. Four subsequent refinement passes remain after this pass, no reset on reassignment. The newly accepted sibling EPUB pin supplements the initial HTML-only dependency under root's explicit direction without dropping the stable HTML baseline or changing project gates.
+Initial assignment cc-prompt.md was started and is preserved. First follow-up cc-prompt-iteration01.md returned for review at008ee23. Current assignment cc-prompt-iteration02.md, second follow-up, active. Issued 30 December 2026 on 5ddc2e5 plus explicitly held dirty computed.rs, lib.rs, stage-example.sh and untracked examples/paired-figures. No source commit or index changes existed at the clarification handoff. Three subsequent refinement passes remain after this pass, no reset on reassignment. The newly accepted sibling EPUB pin supplements the initial HTML-only dependency under root's explicit direction without dropping the stable HTML baseline or changing project gates.
 
 
 ## Compatibility clarification · v1.1
@@ -26,3 +26,8 @@ Initial assignment cc-prompt.md was started and is preserved. Current assignment
 CDC caught an interaction in its own initial serialization policy. Mathscribe InputSource ID/version/schema labels each have a256-byte limit. Prefixing private input names would reject previously valid near-limit paths. Root explicitly agreed to preserve compatibility using the version+ID tuple. Public inputs inside canonical book.src use source-relative ID, unversioned version and json schema. Inputs outside book.src retain their existing normalized book-relative ID, document-data-v1 version and json schema. This tuple is disjoint from public input metadata and preserves all previously accepted private ID lengths. Outside-src Document publication locations still use book-root:// because that path field has no InputSource256-byte label bound. Human Figure.source labels, physical resolution, allowed roots and bytes remain unchanged. The guide must explain the exact tuple/identity-equality boundary.
 
 The original cc-prompt.md remains issued history. cc-prompt-iteration01.md precisely supersedes its outside-src input-ID/version choice and adds the discriminating256-byte private witness. This is correction of an author-side compatibility mistake, not new source scope or a reason to reduce acceptance. CC returned source/index while the clarification was recorded and may resume under the preserved follow-up.
+
+
+## Review refinement · v1.2
+
+CDC independently reproduced all62 native tests in both matrices,fmt,strict clippy and docs at008ee23. Rust identity/physical safety is sound. The portable guide needs five consolidated corrections,offline WORK initialization,explicit external build target for read-only inputs,consistent lesson/edition contexts,valid equation syntax and exact paired attribution inventory. These existing C2/C6 obligations are preserved in cc-prompt-iteration02.md and cdc-verification.md. Rendering/science and root's current reader evidence remain unchanged. No new slice or arc change is warranted.
