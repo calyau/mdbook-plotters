@@ -11,16 +11,61 @@ a downloadable JSON projection in HTML. EPUB includes local PNG images and stati
 As you climb the harmonic series of C2, which two partials first fall less
 than a semitone apart? Are they also the first to share a piano key?
 
+This is the first fence in the [example chapter](examples/explanatory-figures/src/study/README.md#shared-calculation).
+Both panels share a [calculation](examples/explanatory-figures/src/study/calculations/harmonics.toml),
+the [C2 data](examples/explanatory-figures/src/study/data/c2.json) and the
+[book theme](examples/explanatory-figures/theme/plots.toml).
+
+To see it in mdBook, run `bash scripts/stage-example.sh --example explanatory-figures`
+after installation. Open `book/study/index.html` in the staged directory and
+select the Navy theme.
+
+````markdown
+```plotters
+calculation = "calculations/harmonics.toml"
+theme = "oth"
+precision = 2
+layout = "vertical"
+caption = "Adjacent intervals and nearest piano keys for C2."
+alt = "Two aligned panels show intervals and supplied MIDI numbers."
+[x]
+range = [14, 24]
+tick-step = 1
+label = "Partial number"
+[[panel]]
+title = "A  Interval to the next partial"
+type = "line-points"
+[panel.y]
+value = "column:interval"
+label = "Cents"
+[[panel.reference]]
+parameter = "threshold"
+label = "{param:threshold} cents"
+[[panel.annotate]]
+selection = "first-below"
+label = "{first} to {next:partial} ({result:interval})"
+[panel.equation]
+expression = "interval"
+[[panel]]
+title = "B  Nearest piano key"
+type = "line-points"
+[panel.y]
+value = "field:midi.number"
+label = "Nearest key"
+tick-labels = "field:midi.name"
+[[panel.annotate]]
+selection = "first-repeated-key"
+highlight = "pair"
+shade = "row"
+label = "{first} and {next:partial} share {field:midi.name}"
+```
+````
+
 ![The “Harmonics and other studies” chapter in mdBook. Two aligned plots mark the first interval below 100 cents and the first pair of harmonics that share a piano key. SVG and JSON downloads appear below.](docs/images/harmonics-and-other-studies.png)
 
 The gap first drops below 100 cents at partials **17 and 18**. Those
 frequencies still round to different keys. The first pair to share a key
 is **22 and 23**, both closest to F♯6.
-
-See the [Markdown chapter](examples/explanatory-figures/src/study/README.md#shared-calculation)
-and the [calculation shared by both panels](examples/explanatory-figures/src/study/calculations/harmonics.toml).
-To build the book shown here, use `--example explanatory-figures` with the
-staging script below.
 
 ## Install and try
 
@@ -31,7 +76,7 @@ cargo install --path . --locked
 bash scripts/stage-example.sh --mdbook /path/to/mdbook
 ```
 
-To build the example above in both HTML and EPUB, run
+To build the harmonic series example in both HTML and EPUB, run
 
 ```sh
 bash scripts/stage-example.sh --example explanatory-figures --editions both --mdbook /path/to/mdbook
