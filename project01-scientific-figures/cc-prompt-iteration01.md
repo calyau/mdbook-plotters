@@ -1,0 +1,7 @@
+# Project01 clean-room replay · intake clarification
+
+Same evidence-only CC /root/project_cdc/author_replay, OpenAI gpt-6-luna high. Initial preserved assignment is cc-prompt.md. Source remains read-only integrated main4d97aca. Scope, required reading, output ownership and all external/acceptance gates remain unchanged. No new consumer task or implementation is authorized.
+
+The returned scratch cc-report.md says initial combined required reads truncated, then specifically names recovery only of project-plan and author-guide while claiming collaboration/rust entrypoints and applicable contracts read. Verify the actual visibly loaded extents of every required-full/required-section item in cc-prompt.md. Load any missing required extents now with bounded visible reads. Append a truthful extent/current contract revalidation and original timing limitation to scratch cc-report.md. Never relabel original intake as timely or invent reading receipts. Report any contract discrepancy that changes prior consumer proof; otherwise preserve actual evidence and explain that no behavioral interpretation changed. No unchanged build rerun is required solely for paperwork. This correction is required-reading reconciliation under the original contract, not a source defect or an acceptance waiver.
+
+Only the existing owned /private/tmp scratch report may be updated. Return the exact current extent and revalidation statement, any remaining gaps and source/status preservation. CDC retains planning/index. P5 and Duncan's decision stay open.

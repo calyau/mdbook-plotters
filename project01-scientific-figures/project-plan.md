@@ -226,3 +226,8 @@ Required live gates include fresh integrated-main format, strict clippy, all/no-
 Author readiness: inspected the shipped guide, stage script, CLI, host reader markup/configuration, manifest and test boundaries. Actual installed binaries and book outputs are the acceptance substrate; Python numerical/archive/reference checks supplement them. The independent reviewer owns its own verdict and final evidence applicability judgments. Existing accepted child records are retained with exact revisions; project acceptance requires the integrated replay and does not follow from their count.
 
 - v1.9 · 2026-12-30 · Duncan authorized final independent project acceptance after completed integration and push. Recorded read-only integrated main, exact model choices, non-overlapping evidence roles and local endpoint. P5 stays open for Duncan's explicit decision.
+
+
+### Project review assignment follow-through
+
+The initial evidence-only CC replay returned all three journeys, all six edits and clean baseline/revised EPUB validation. Its reading report disclosed combined truncation without complete recovery extents, so `cc-prompt-iteration01.md` requests bounded current required-reading reconciliation and truthful timing qualification only. Actual output evidence is retained; no source repair or routine rerun is inferred. The same role/model and scratch ownership continue. Fresh reviewer retains independent judgment and root's separate docs/screenshot worktree does not change the reviewed main4d97aca candidate.
