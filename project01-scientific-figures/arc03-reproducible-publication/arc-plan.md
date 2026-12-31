@@ -1,13 +1,13 @@
 # Arc 03 · Reproducible publication
 
-**Composition review · v1.3 · 30 December 2026**
+**Closed locally · v1.4 · 30 December 2026**
 
 Deliver scalable local HTML, high-resolution local EPUB PNG from the same drawing, complete reader alternatives, a packaged demonstration and author guide, actual edition validation and real sibling composition where supported. Retain P3/P4/P8/P9 and every project design exercise. Source baseline is main 86db201c8dedf670dd8c0c7b634421659ae1e2f6. Work is on feature/reproducible-publication. Planning baseline is 10c10e41b16512f3ef481e2416083318ae3407ea.
 
 | Slice | Usable increment | State |
 |---|---|---|
 | 01 · Publication editions | Actual HTML/EPUB figure output, bounded raster assets, static EPUB alternatives, native MathML plus readable equation alternative, explicit Rust EPUB finalizer and an early actual publication candidate | closed locally at 5ddc2e5 |
-| 02 · Independent author publication | Complete packaged demo and guide, offline package/install and edit replay, real sibling in both HTML and supported EPUB orders, real OTH helper on/off, full edition inventories and reader/print matrix | closed locally at4d97aca |
+| 02 · Independent author publication | Complete packaged demo and guide, offline package/install and edit replay, real sibling in both HTML and supported EPUB orders, real OTH helper on/off, full edition inventories and reader/print matrix | closed locally at 4d97aca |
 
 Duncan authorized Arc 03 Autonomous Mode with the same models and settings as Arc 02 after root merged and pushed main/planning. CDC /root/cdc03 is OpenAI gpt-6.1-sol high. CC is a separate OpenAI gpt-6-luna high fork_turns none context. Fresh composition reviewer is a separate OpenAI gpt-6.1-sol high fork_turns none context. This is the Two-Contributor Workflow with direct sequenced handoffs, Expedited Mode, five refinement passes per slice, independent slice cdc-verification.md and fresh attributed arc cdc-verification.md. CDC owns planning/index except the assigned CC closing-report.md. During each assignment CC exclusively owns source/index and CDC suspends planning writes. Explicit ownership return precedes review. Fresh reviewer owns only its verification record and scratch outputs during review. Every commit has adjacent Codex <noreply@openai.com> and Billo AI <ai-engineering@billo.systems> co-author trailers in one paragraph.
 
@@ -33,15 +33,22 @@ While this slice was running, the real sibling delivered committed EPUB capabili
 
 ## Slice 02 author-side compatibility correction
 
-Before dependent metadata acceptance, CDC identified that its initial external-input prefix would reduce accepted private ID path lengths because the kernel caps each label at256 bytes. Root explicitly agreed to the disjoint version+ID tuple. The preserved Slice02 follow-up uses public source-relative/unversioned input metadata and retains private book-relative/document-data-v1 metadata, with qualified outside-src Document locations. Physical roots and all data remain unchanged. This preserves existing private support and original composition scope. No new slice or acceptance reduction is needed.
+Before dependent metadata acceptance, CDC identified that its initial external-input prefix would reduce accepted private ID path lengths because the kernel caps each label at 256 bytes. Root explicitly agreed to the disjoint version+ID tuple. The preserved Slice02 follow-up uses public source-relative/unversioned input metadata and retains private book-relative/document-data-v1 metadata, with qualified outside-src Document locations. Physical roots and all data remain unchanged. This preserves existing private support and original composition scope. No new slice or acceptance reduction is needed.
 
 - v1.2 · 2026-12-30 · Slice02 prompt-author correction preserves private metadata length compatibility, records root agreement and adds the exact-bound witness while retaining the issued prompt.
 
 
 ## Slice02 close and fresh composition · v1.3
 
-Both planned increments are independently accepted with complete six-row walks and retrospectives. Slice02 at4d97aca delivered public identity compatibility, complete readonly/offline guide, all nine examples, six edit controls, actual sibling orders and OTH helper on/off. Its two documentation refinements did not add scope. All original project exercises and reader qualifications remain. No additional slice or resequencing is needed.
+Both planned increments are independently accepted with complete six-row walks and retrospectives. Slice02 at 4d97aca delivered public identity compatibility, complete readonly/offline guide, all nine examples, six edit controls, actual sibling orders and OTH helper on/off. Its two documentation refinements did not add scope. All original project exercises and reader qualifications remain. No additional slice or resequencing is needed.
 
 The separate no-history selected OpenAI gpt-6.1-sol high reviewer owns only arc cdc-verification.md and owned scratch outputs. CDC suspends planning mutation during that assignment. The reviewer must inspect the full composed delta and canonical contracts, independently install the current verified package and reproduce the integrated actual-host author/edition/composition boundary, not infer arc acceptance from child records. Attributed unchanged root visual evidence may be retained with exact limits. Any blocking finding returns to CDC before acceptance. No source/main/sibling/index mutation, push, merge, release or project acceptance is authorized. Arc rows remain open until this gate returns.
 
-- v1.3 · 2026-12-30 · Slice02 closed at4d97aca after complete independent installed author replay. Both increments advance to separate fresh arc composition, with original scope and project/operator gates retained.
+- v1.3 · 2026-12-30 · Slice02 closed at 4d97aca after complete independent installed author replay. Both increments advance to separate fresh arc composition, with original scope and project/operator gates retained.
+
+
+## Final local closure · v1.4
+
+The separate fresh no-history reviewer /root/cdc03/composition, selected OpenAI gpt-6.1-sol high, passes the independent composition gate at 4d97aca7b901029a36f9f04520ef45ac97da50c1. Its A1–A5 and substantive A6 review, independent current composition and exact evidence/limits are in cdc-verification.md. The final CDC-owned A6 retrospective, ledger/bubble-up and local commit duties are completed by this close set. Both planned slices remain closed, no blocking source finding or omitted obligation remains and no additional slice or arc is required. All child and arc retrospectives are complete. The project readiness retrospective is explicitly distinct from the still-open P5 project acceptance gate. Source remains clean feature/reproducible-publication and protected main remains 86db201. No further push, merge, release, sibling mutation, main edit or external publication occurred.
+
+- v1.4 · 2026-12-30 · Arc03 closed locally after fresh independent assembled-package composition. P3/P4/P8/P9 bubble up as done locally, with P5 and Duncan's project decision still open.

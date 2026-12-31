@@ -1,12 +1,12 @@
 # Scientific figures in mdBook
 
-**Project 01 · v1.7 · Arc 03 active · 30 December 2026**
+**Project 01 · v1.8 · Arc 03 closed locally · 30 December 2026**
 
 | Field | Value |
 |---|---|
 | project | `project01-scientific-figures` |
-| status | Active project. Arc 01 integrated at d1d0d90. Arc 02 independently closed at 86db201 on feature/explanatory-figures after fresh composition. Arc 03 remains unopened. |
-| depends-on | Mathscribe 0.1.0, Plotters, a compatible mdBook host and local rendering resources. EPUB and the real sibling are later integration dependencies. |
+| status | All three roadmap arcs independently closed. Arc01 and Arc02 are integrated on main 86db201. Arc03 is closed locally at 4d97aca on feature/reproducible-publication. Independent project acceptance and Duncan’s decision remain open in P5. |
+| depends-on | Mathscribe 0.1.0, Plotters, mdBook and mdbook-epub 0.5.4 and local rendering resources. Real sibling capability pins support paired HTML or both editions as documented in Arc03. |
 | blocks | The illustrated Chapter 65 authoring workflow in Open Tone Harmony |
 | related | calyau/mathscribe Project 01, calyau/mdbook-mathscribe Project 01, music-comp/mdbook-fermata, cnbb/open-tone-harmony |
 | baseline | `calyau/mdbook-plotters` main `90e6077242e031fdf0917d2964eda8cb054107c0`. [Original sketch](https://github.com/calyau/mdbook-plotters/blob/275938967bae59df8ab0b7b6d86cdff56e4577cc/project01-scientific-figures/project-plan.md). |
@@ -17,11 +17,11 @@ When do neighbouring harmonics of C2 first lie less than a semitone apart? When 
 
 Panel A plots the interval to the next harmonic at the **lower** partial number. Panel B plots the supplied MIDI number at **each** partial. At 100 cents the first pair in A is 17–18, measuring 98.95 cents. Edit one value to 90 and it becomes 19–20, measuring 88.80 cents. B still highlights 22–23 at F♯6, MIDI 90. Crossing an interval threshold and rounding to a key are different operations. Neither measures an auditory limit.
 
-**Opening rehearsal.** A temporary Rust consumer compiled with the [published Mathscribe 0.1.0](https://crates.io/crates/mathscribe/0.1.0), Plotters, resvg and mdbook-preprocessor. It produced the two-panel study and ran again offline. A disposable book exercised SVG and PNG placement. [Design and rehearsal](design.md) separates what ran from what the plugin must still do. The accepted Arc 01 and Arc 02 implementations now deliver the renderer, Markdown parser, host/asset lifecycle and HTML explanatory workflow. Publication and actual sibling composition remain later gates.
+**Opening rehearsal.** A temporary Rust consumer compiled with the [published Mathscribe 0.1.0](https://crates.io/crates/mathscribe/0.1.0), Plotters, resvg and mdbook-preprocessor. It produced the two-panel study and ran again offline. A disposable book exercised SVG and PNG placement. [Design and rehearsal](design.md) separates what ran from what the plugin must still do. The independently accepted three arcs deliver the renderer, Markdown parser, host/asset lifecycle, explanatory figures and publication workflow. Actual installed HTML/EPUB and real sibling composition are accepted locally at the Arc03 boundary. Project P5 remains separate.
 
 ## Three author journeys
 
-All three forms below are supported by the independently accepted Arc 02 implementation. Each is a complete figure request for its example layout and has been replayed verbatim through an independent installed package. No Rust, shell command or arbitrary expression in a label. [Design](design.md#the-fence-contract) defines the options, defaults and errors.
+All three forms below are supported by the independently accepted implementation through Arc03. Each is a complete figure request for its example layout and has been replayed verbatim through an independent installed package. No Rust, shell command or arbitrary expression in a label. [Design](design.md#the-fence-contract) defines the options, defaults and errors.
 
 ### 1. Plot two supplied columns
 
@@ -196,3 +196,16 @@ The authorized endpoint is clean local source/planning commits with complete ind
 Duncan requested “Fantastic!! :-D Okay, let's merge Arc 02 to main, push main and planning, and then dive into Arc 03 in Autonomous Mode, same models and settings as Arc 02, all the way through without pausing unless we hit issues :-)”. Root completed the authorized merge and pushes, with clean main 86db201c8dedf670dd8c0c7b634421659ae1e2f6 and planning 10c10e41b16512f3ef481e2416083318ae3407ea. This supersedes earlier historical main and unopened-Arc-03 status. CDC /root/cdc03 created feature/reproducible-publication. The [Arc 03 plan](arc03-reproducible-publication/arc-plan.md) records two usable increments, exact carried-forward OpenAI model/settings, direct ownership handoffs, independent slice and fresh composition gates and all publication obligations. Endpoint is LOCAL Arc 03 closure with commits, retrospectives and project bubble-up. No further push, merge, release, sibling mutation, main edit or project acceptance is authorized. P5 remains independent project reproduction and Duncan's explicit acceptance.
 
 - v1.7 · 2026-12-30 · Opened Arc 03 after authorized Arc 02 integration and push. Retained all publication/edition, real sibling and helper obligations and the separate project gate.
+
+
+## Arc03 local outcome and project readiness
+
+The final publication increment is independently accepted at 4d97aca7b901029a36f9f04520ef45ac97da50c1 on feature/reproducible-publication. The [fresh Arc03 composition record](arc03-reproducible-publication/cdc-verification.md) passes A1–A5 and substantive A6 after current source gates, verified packaging and an actual independently installed composed consumer. CDC completed the recorded final A6 retrospective, ledger/bubble-up and clean planning close after that verdict. The shipped guide and local standalone/paired books cover all three author journeys, bounded high-resolution PNG, scalable outlined HTML, exact numeric/static alternatives, structural equations, complete local resources and one explicit narrow EPUB publication step. Native coverage is 62 tests in both feature matrices. The real pinned OTH helper and both supported sibling orders are checked. Root's actual EPUB.js/MuPDF/Chromium light/dark/mobile/grayscale-print observations are retained with exact provenance and reader-specific limits.
+
+P3/P4/P8/P9 are done locally. P1/P2/P6/P7/P10 retain their earlier independent acceptance. All three roadmap arcs are locally complete and no additional arc or resequencing is required. The original project definition of done is not silently reduced. P5 still requires independent project-scale reproduction and Duncan's explicit decision. No project-closing verdict is inferred from the fresh arc gate. See the [project readiness retrospective](cdc-retrospective.md) and [Arc03 closing report](arc03-reproducible-publication/closing-report.md).
+
+The private version+ID metadata contract preserves prior outside-src support, while public source-relative identities agree with the accepted sibling. Stable HTML pin 46a5f80 and separately accepted EPUB pin 5536654 are capability-specific, not interchangeable by their shared version. Combined validation/composition does not promise universal narrow-reader layout for the sibling's long native expressions, tables or provenance. Complete structural alternatives and Plotters full-value views remain available. mdBook's root-first chapter convention is documented for the nested raw-path alias boundary.
+
+Source/main/planning boundaries remain explicit. Protected main is 86db201 after the earlier authorized integration. The Arc03 branch and planning records are clean local commits with required coauthors. No further push, merge, release, external publication or sibling mutation followed this assignment. The authorized Autonomous endpoint is complete and no next arc or project acceptance work is opened automatically.
+
+- v1.8 · 2026-12-30 · Arc03 closed locally after separate fresh composition. Publication, composition, legibility and offline rows P3/P4/P8/P9 are reconciled, with full scope and P5/operator gates preserved. All required retrospectives are complete, including explicitly non-closing project readiness analysis.
