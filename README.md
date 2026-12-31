@@ -69,25 +69,50 @@ is **22 and 23**, both closest to F♯6.
 
 ## Install and try
 
-Install Rust 1.95 or newer and mdBook 0.5.4. From this checkout run
+Use Rust 1.95 or newer for the plugin and mdBook 0.5.4 for the book.
+To install from crates.io, run
 
 ```sh
-cargo install --path . --locked
-bash scripts/stage-example.sh --mdbook /path/to/mdbook
+cargo install --locked --version '=0.5.4' mdbook
+cargo install --locked --version '=0.1.0' mdbook-plotters
 ```
 
-To build the harmonic series example in both HTML and EPUB, run
+For EPUB output, also install the renderer. Building mdbook-epub 0.5.4
+requires Rust 1.96 or newer.
 
 ```sh
-bash scripts/stage-example.sh --example explanatory-figures --editions both --mdbook /path/to/mdbook
+cargo install --locked --version '=0.5.4' mdbook-epub
 ```
 
-The script prints the staged book and edition paths. Install mdbook-epub 0.5.4
-on PATH for the EPUB backend. The raw EPUB is retained alongside a separately
-finalized publication EPUB. The optional
-`--output NEW_DIRECTORY` selects a new directory. Supply an mdBook 0.5.4
-executable with `--mdbook` or put it on PATH. The staged copy enables
-generated writes. The checked-in example leaves them disabled.
+### Build an example
+
+The [source repository](https://github.com/calyau/mdbook-plotters) and
+the unpacked crate include the examples, fonts and staging script.
+If you prefer to build the plugin from source, run
+`cargo install --locked --path .` from the package root.
+
+With the tools on `PATH`, run one of these commands from the package root.
+
+```sh
+# A scatter plot from the supplied JSON, in HTML
+bash scripts/stage-example.sh
+
+# The two-panel figure shown above, in HTML
+bash scripts/stage-example.sh --example explanatory-figures
+
+# The same book in HTML and EPUB
+bash scripts/stage-example.sh --example explanatory-figures --editions both
+```
+
+The script prints the paths to the staged book and its editions. For EPUB,
+use the copy ending in `publication.epub` for distribution. The raw renderer
+output is retained for inspection.
+
+Use `--output NEW_DIRECTORY` to choose a staging directory or
+`--mdbook /path/to/mdbook` to select a particular mdBook executable.
+The script enables generated writes only in the staged copy.
+See the [author guide](docs/author-guide.md) for offline installation
+and the optional paired example with `mdbook-mathscribe`.
 
 ## Add a figure to a book
 
