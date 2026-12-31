@@ -6,6 +6,22 @@ Plotters draws the SVG. Inline and shared Mathscribe documents supply calculated
 series and native equations. Each figure includes a values table and
 a downloadable JSON projection in HTML. EPUB includes local PNG images and static values.
 
+## Closer than a semitone
+
+As you climb the harmonic series of C2, which two partials first fall less
+than a semitone apart? Are they also the first to share a piano key?
+
+![The “Harmonics and other studies” chapter in mdBook. Two aligned plots mark the first interval below 100 cents and the first pair of harmonics that share a piano key. SVG and JSON downloads appear below.](docs/images/harmonics-and-other-studies.png)
+
+The gap first drops below 100 cents at partials **17 and 18**. Those
+frequencies still round to different keys. The first pair to share a key
+is **22 and 23**, both closest to F♯6.
+
+See the [Markdown chapter](examples/explanatory-figures/src/study/README.md#shared-calculation)
+and the [calculation shared by both panels](examples/explanatory-figures/src/study/calculations/harmonics.toml).
+To build the book shown here, use `--example explanatory-figures` with the
+staging script below.
+
 ## Install and try
 
 Install Rust 1.95 or newer and mdBook 0.5.4. From this checkout run
@@ -15,8 +31,7 @@ cargo install --path . --locked
 bash scripts/stage-example.sh --mdbook /path/to/mdbook
 ```
 
-For the computed examples, add `--example explanatory-figures` to the script command.
-To build both editions and publish the EPUB, run
+To build the example above in both HTML and EPUB, run
 
 ```sh
 bash scripts/stage-example.sh --example explanatory-figures --editions both --mdbook /path/to/mdbook
