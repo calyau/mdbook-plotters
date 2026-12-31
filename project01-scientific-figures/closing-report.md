@@ -1,6 +1,18 @@
-# Project 01 technical acceptance and decision preparation
+# Project 01 closing report
 
-CDC `/root/project_cdc`, selected OpenAI gpt-6.1-sol high, assembles this project-level record against integrated read-only main `4d97aca7b901029a36f9f04520ef45ac97da50c1`. Opening planning was `8395532`, and authority/assignments were committed locally in `5f1ca0f`. The three planned arcs and seven slices are integrated. The distinct fresh reviewer has recorded a passing independent technical verdict in [cdc-verification.md](cdc-verification.md). The final section records the synchronized local outcome. P5 remains open for Duncan's explicit project acceptance. No project closure, release or external action is inferred.
+## Formal acceptance
+
+On 30 December 2026, Duncan gave his decision in the project conversation.
+
+> I formally accept mdbook-plotters Project 01!
+
+This decision completes P5 together with the [independent technical verification](cdc-verification.md) at `4d97aca`. All ten [project criteria](ledger.md) are complete, covering three arcs and seven slices. The previously recorded limitations still apply. The [retrospective](cdc-retrospective.md) is complete.
+
+Duncan also requested a planning push and preparation for the first release. The candidate is `7d45486`, which differs from the reviewed source only in the README and its screenshot. Tagging and publishing remain separate decisions.
+
+## Technical review record
+
+CDC `/root/project_cdc`, selected OpenAI gpt-6.1-sol high, assembles this project-level record against integrated read-only main `4d97aca7b901029a36f9f04520ef45ac97da50c1`. Opening planning was `8395532`, and authority/assignments were committed locally in `5f1ca0f`. The three planned arcs and seven slices are integrated. The distinct fresh reviewer has recorded a passing independent technical verdict in [cdc-verification.md](cdc-verification.md). The technical review preceded Duncan’s decision above.
 
 ## Delivered capability and complete roadmap walk
 
@@ -26,7 +38,7 @@ The reviewer independently exercises actual immutable sibling `5536654` in both 
 
 ## Ten-row project walk
 
-The following readiness walk is reconciled with the passing independent technical verdict. All nine implementation rows pass at current project scale; P5 remains open for Duncan’s explicit decision. Historical arc evidence retains its original provenance.
+The independent reviewer verified the nine implementation criteria. P5 records the review and Duncan’s decision.
 
 | Row | Integrated evidence and disposition |
 |---|---|
@@ -34,7 +46,7 @@ The following readiness walk is reconciled with the passing independent technica
 | P2 | Independent logarithmic checks give 100/95/90/98.953 lower partials 17/18/19/18; interval 24 uses 25, independent 32/33 domains and unchanged supplied 22–23 at MIDI 90/F♯6; pass. |
 | P3 | Real standalone/paired HTML and finalized EPUB, local SVG/PNG/static alternatives, validator and fresh actual readers; pass within stated support. |
 | P4 | Standalone package route separately from real capability-pinned companion processes, both supported orders and native identities/values; pass. |
-| P5 | Independent project technical reproduction completed and passed. Duncan's explicit decision is outstanding. **Open**, with re-entry at his decision after final technical record. |
+| P5 | **Done.** Independent reproduction passed at `4d97aca`. Duncan [formally accepted the project](#formal-acceptance) on 30 December 2026. |
 | P6 | Full current production host/asset suite plus independently installed raw/path/literal/failure controls; retained transaction and staging limits remain explicit. Pass. |
 | P7 | Exact three journeys, all native/generated/population/geometry cases, precision/rounding/irregular pairs/no-match and dependent edits; pass. |
 | P8 | Actual numerical/SVG/PNG geometry, outlined measured glyphs, complete non-colour/static equation/value alternatives and current reader/light/dark/mobile/print matrix; pass with native sibling reader limits. |
@@ -55,22 +67,22 @@ Root's actual current QA is `/private/tmp/plotters-p5-reader.gvi593Cw/{installed
 
 Root additionally built both projects' paired examples against immutable current sibling `b443cc1` and tested both orders, with matching chapter bytes and clean publication checks in cross.log. Its C2/F2/B♭2 mt 0.8.0 consumer supplement preserves 17–18/22–23 while supplied keys become F♯6/B6/E7. These strengthen general consumption evidence without replacing required historical capability pins. Root's separate README/screenshot branch is outside this main `4d97aca` verdict.
 
-## Decision and ownership boundary
+## Historical review boundary before formal acceptance
 
-The remaining project decision belongs to Duncan with the final independent technical record available. No new arc, remediation source work, scope reduction or release is proposed by current evidence. The original three arcs, complete ledger obligations, issued prompts and distinct failed/repaired observations remain intact. The existing [project retrospective](cdc-retrospective.md) retains readiness analysis and records this final review’s actual follow-through. Source main and sibling inputs remain unchanged; CDC verified all 19 integrated source commits' adjacent coauthors through Git's case-insensitive trailer parser. This review authorizes only local planning commits. Further integration/push/publication needs its own authority.
+When the technical review concluded, the remaining decision belonged to Duncan. No new arc, remediation source work, scope reduction or release is proposed by current evidence. The original three arcs, complete ledger obligations, issued prompts and distinct failed/repaired observations remain intact. The existing [project retrospective](cdc-retrospective.md) retains readiness analysis and records this final review’s actual follow-through. Source main and sibling inputs remain unchanged; CDC verified all 19 integrated source commits' adjacent coauthors through Git's case-insensitive trailer parser. This review authorizes only local planning commits. Further integration/push/publication needs its own authority.
 
 
 ## Final fresh technical verdict and local endpoint
 
 Fresh reviewer `/root/project_cdc/project_review` independently passes the project technical gate at main `4d97aca7b901029a36f9f04520ef45ac97da50c1`, with no blocking finding, source repair, waiver, dropped obligation or proposed remediation arc. CDC read the complete returned record and checked its coverage against this assembly and the actual evidence. The independent record is preserved verbatim. Final supplemental witnesses include raw marks within 0.9753 pixels, exact selected/unused/nested style behavior, precision 0/2/15 at 98.953/98.956, irregular successors, private 256-byte IDs, actual failure preservation and exact 2× PNG dimensions. The fresh review separately attributes CC, root and retained historical observations.
 
-P1/P2/P3/P4/P6/P7/P8/P9/P10 are reproduced and reconciled at project scale. P5’s independent technical component passes, while its status remains **open for Duncan’s explicit acceptance**. All seven child and three arc retrospectives are retained and the project follow-through is complete. No implementation or acceptance contract changed during this review.
+P1/P2/P3/P4/P6/P7/P8/P9/P10 are reproduced and reconciled at project scale. At this stage P5 awaited the subsequent formal acceptance recorded above. All seven child and three arc retrospectives are retained and the project follow-through is complete. No implementation or acceptance contract changed during this review.
 
 Root additionally confirmed that the frozen standalone render and Duncan’s separately prepared README screenshot are identical at 1088×1239, with zero differing pixels. This is supplementary screenshot provenance; the separate README branch/package remains outside the main candidate reviewed here.
 
-CDC completed final plan/ledger/report/retrospective synchronization only after the reviewer’s explicit ownership return. The final local planning close is the commit containing this section and the attributed verification. The technical verdict remains pinned to `4d97aca`. Issued prompts and the independent record are unchanged, including their original typography. The current project decision is ready for Duncan; no further push, merge, release or external action follows from this packet.
+CDC completed final plan/ledger/report/retrospective synchronization only after the reviewer’s explicit ownership return. The final local planning close is the commit containing this section and the attributed verification. The technical verdict remains pinned to `4d97aca`. Issued prompts and the independent record are unchanged, including their original typography. The review packet was ready for Duncan’s decision at planning commit `6ce34ea`.
 
 
 ### Separately authorized post-review documentation action
 
-After the independent verdict and ownership return, Duncan explicitly requested the README be pushed to GitHub to show Marjorie. Root owns the separately authorized documentation-only main fast-forward and push to `7d45486`, containing the generating fence, README preview and screenshot. This later external action is outside the technical candidate reviewed at `4d97aca`; it does not imply Duncan’s project acceptance or authorize a planning push. No source implementation was changed by this review or documentation follow-up.
+After the independent verdict and ownership return, Duncan explicitly requested the README be pushed to GitHub to show Marjorie. Root completed the separately authorized documentation-only main fast-forward and push to `7d45486`, containing the generating fence, README preview and screenshot. This later external action is outside the technical candidate reviewed at `4d97aca`; it does not imply Duncan’s project acceptance or authorize a planning push. No source implementation was changed by this review or documentation follow-up.

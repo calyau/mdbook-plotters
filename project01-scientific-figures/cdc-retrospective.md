@@ -1,4 +1,8 @@
-# Project01 CDC retrospective · readiness analysis
+# Project 01 retrospective
+
+Duncan [accepted Project 01](closing-report.md#formal-acceptance) on 30 December 2026 after the independent review passed. P5 is complete. The analysis below preserves the sequence of the earlier reviews and their findings.
+
+## Readiness analysis
 
 CDC /root/cdc03, OpenAI gpt-6.1-sol high, synthesized the three arc retrospectives, child closure histories and current publication evidence through 4d97aca. This is the requested project-scale retrospective at the Arc03 local endpoint, not a project-close verdict. Project P5 still requires independent project-scale reproduction and Duncan's explicit decision. Source integration, push and release remain separate. The earlier arcs' observations are retained with their attributed pins rather than reconstructed as new CDC experiments.
 
@@ -32,4 +36,4 @@ The project decision packet should expose the usable integrated result and its s
 
 ### Final local follow-through
 
-The distinct fresh reviewer has now recorded the passing independent technical verdict at main `4d97aca`, with no product finding or scope waiver, and explicitly returned planning ownership. CDC reconciled the complete report, all project rows and the actual source/consumer/reader evidence before final synchronization. The independent record remains verbatim. All retrospective duties for this local technical endpoint are complete; earlier intake limitations and reviewer/harness corrections remain disclosed. P5 is still open for Duncan’s decision. No source fix, new framework rule, memory update or external action followed this review.
+The distinct fresh reviewer has now recorded the passing independent technical verdict at main `4d97aca`, with no product finding or scope waiver, and explicitly returned planning ownership. CDC reconciled the complete report, all project rows and the actual source/consumer/reader evidence before final synchronization. The independent record remains verbatim. All retrospective duties for this local technical endpoint are complete; earlier intake limitations and reviewer/harness corrections remain disclosed. At that point P5 still awaited Duncan’s decision. No source fix, new framework rule, memory update or external action followed this review.

@@ -1,11 +1,11 @@
 # Scientific figures in mdBook
 
-**Project 01 · v1.10 · Technical acceptance passed; Duncan’s decision pending · 30 December 2026**
+**Project 01 · v1.11 · Accepted and closed · 30 December 2026**
 
 | Field | Value |
 |---|---|
 | project | `project01-scientific-figures` |
-| status | All three roadmap arcs are integrated. Fresh independent project technical acceptance passes at 4d97aca. A separately authorized README-only follow-up targets main 7d45486; P5 remains open for Duncan’s explicit project decision. |
+| status | Duncan formally accepted Project 01 on 30 December 2026. All ten criteria are complete. See the [decision](closing-report.md#formal-acceptance) and [ledger](ledger.md). |
 | depends-on | Mathscribe 0.1.0, Plotters, mdBook and mdbook-epub 0.5.4 and local rendering resources. Real sibling capability pins support paired HTML or both editions as documented in Arc03. |
 | blocks | The illustrated Chapter 65 authoring workflow in Open Tone Harmony |
 | related | calyau/mathscribe Project 01, calyau/mdbook-mathscribe Project 01, music-comp/mdbook-fermata, cnbb/open-tone-harmony |
@@ -243,3 +243,9 @@ The [closing and decision report](closing-report.md) and [project retrospective 
 
 
 Post-review external authority: Duncan subsequently asked root to push the README for Marjorie. Root separately owns the documentation-only main fast-forward/push to `7d45486`. The technical gate remains at `4d97aca`, the independent record remains verbatim and planning stays local. This is not project acceptance or permission for any additional release action.
+
+## Formal acceptance
+
+Duncan accepted mdbook-plotters Project 01 on 30 December 2026. This supersedes the pending decision at v1.10. The independent review passed at `4d97aca`. The subsequent changes through `7d45486` added the README example and its screenshot. The [verification](cdc-verification.md) remains the original review record.
+
+- v1.11 · 2026-12-30 · Recorded Duncan’s decision and closed P5. All three arcs, seven slices and ten project criteria are complete. First-release preparation follows as a separate activity.
